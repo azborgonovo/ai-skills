@@ -42,7 +42,13 @@ gh pr update-branch <url> --rebase
 
 **Never** pass `--skip-ci`. The pipeline is the only test of the rebased commits.
 
-On GitLab, the rebase can still run after the command returns. Poll `glab api "projects/<url-encoded project>/merge_requests/<iid>?include_rebase_in_progress=true"` every 5 seconds, for up to 2 minutes. Once `rebase_in_progress` is false, read `merge_error`.
+Both commands wait for the rebase. On a failure, they exit non-zero with the reason. Before glab 1.125.0, `glab mr rebase` can report success before the queued rebase starts. After a success on GitLab, read the MR once:
+
+```bash
+glab api "projects/<url-encoded project>/merge_requests/<iid>?include_diverged_commits_count=true"
+```
+
+If `diverged_commits_count` is above zero, the rebase has not landed yet. Wait 5 seconds and read again, for up to 2 minutes.
 
 - **Success**: skip Steps 1 to 7. Report the new head commit and the pipeline link. Say that the pipeline runs the tests, and this skill did not. If a local clone holds the branch, tell the user that `git pull --rebase` on that branch brings it level with the remote.
 - **Conflict**: go to Step 1 with `--branch <source branch> --base <target branch>`. If the working directory is not a clone of the project, ask for the path of one and pass `--repo-root <path>`.
