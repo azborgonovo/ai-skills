@@ -5,14 +5,49 @@ description: >
   merges when the user agrees, then builds and runs the relevant tests. It pushes on its own when it
   resolved every conflict without doubt and every test passed, and asks first when not. It never
   uses a plain --force, and it never disturbs uncommitted work: a clone on another branch gets a
-  separate git worktree.
-argument-hint: "[branch] [--base <branch>] [merge]"
+  separate git worktree. Given a GitLab MR or GitHub PR link, it first asks the code host to rebase,
+  and falls back to the local flow on a conflict.
+argument-hint: "[branch | MR/PR link] [--base <branch>] [merge]"
 disable-model-invocation: true
 ---
 
 # Update Branch
 
-The branch defaults to the current branch. The base defaults to `origin/HEAD`. The argument `merge` selects a merge.
+The branch defaults to the current branch. The base defaults to `origin/HEAD`. The argument `merge` selects a merge. An MR or PR link names the branch and the base, and starts at Step 0.
+
+## Step 0: Try the server-side rebase
+
+If the argument is not a GitLab MR link or a GitHub PR link, go to Step 1. The code host rebases without a clone or a worktree. On a conflict, it refuses and changes nothing.
+
+Read the source branch, the target branch, and the commit authors of the change:
+
+```bash
+glab mr view <iid> -R <project> -F json
+glab api "projects/<url-encoded project>/merge_requests/<iid>/commits"
+gh pr view <url> --json headRefName,baseRefName,commits
+```
+
+Skip to Step 1 in these cases, because a server-side rebase cannot honor them:
+
+- The user asked for a merge on GitLab. GitLab cannot merge the base into a source branch. On GitHub, run `gh pr update-branch <url>` without `--rebase` instead.
+- A commit in the change has another author than `git config user.email`. Step 3 asks the user first.
+- The working directory is a clone of the project, and its local branch has commits that `origin/<branch>` lacks. Fetch, then check `git rev-list --count origin/<branch>..<branch>`. A server-side rebase leaves those commits on a diverged branch.
+- The repository docs require signed commits. The code host creates new commits without the signatures.
+
+Otherwise, rebase on the server:
+
+```bash
+glab mr rebase <iid> -R <project>
+gh pr update-branch <url> --rebase
+```
+
+**Never** pass `--skip-ci`. The pipeline is the only test of the rebased commits.
+
+On GitLab, the rebase can still run after the command returns. Poll `glab api "projects/<url-encoded project>/merge_requests/<iid>?include_rebase_in_progress=true"` until `rebase_in_progress` is false, then read `merge_error`.
+
+- **Success**: skip Steps 1 to 7. Report the new head commit and the pipeline link. Say that the pipeline runs the tests, and this skill did not. If a local clone holds the branch, tell the user that `git pull --rebase` on that branch brings it level with the remote.
+- **Conflict**: go to Step 1 with `--branch <source branch> --base <target branch>`. If the working directory is not a clone of the project, ask for the path of one and pass `--repo-root <path>`.
+- **Any other failure**, such as a 403 or a fork that refuses commits from upstream members: stop and report the error. A local push meets the same refusal.
 
 ## Step 1: Pick the workspace
 
