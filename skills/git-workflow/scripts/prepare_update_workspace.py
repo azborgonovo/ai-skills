@@ -6,9 +6,11 @@ nothing holds the branch, a sibling worktree is added, so that the main clone ke
 branch and its uncommitted work. A dirty checkout, or one with a rebase or merge in progress,
 is never touched: the script refuses instead of stashing.
 
-On success, prints "MODE: main-clone", "MODE: existing-worktree", or "MODE: worktree", then
-"BASE: origin/<base>" and "WORKSPACE_PATH: <path>" as the last line. Only MODE: worktree is
-disposable. On a refusal, prints "STOP: <reason>" and exits non-zero.
+When the branch is only behind origin, it is fast-forwarded. On success, prints
+"MODE: main-clone", "MODE: existing-worktree", or "MODE: worktree", then "BASE: origin/<base>".
+Next comes "LEASE: <sha of origin/<branch>>" with "AHEAD: <n>" and "BEHIND: <n>", or
+"LEASE: none" for a branch that origin lacks. "WORKSPACE_PATH: <path>" is the last line. Only
+MODE: worktree is disposable. On a refusal, prints "STOP: <reason>" and exits non-zero.
 
 With --remove <path>, removes that worktree and prints "REMOVED: <path>", but only when it
 holds no uncommitted change and no commit that origin lacks. git worktree remove checks only
@@ -53,9 +55,13 @@ def default_base(repo):
     stop("origin/HEAD is not set, so the base branch is unknown. Ask the user for it and re-run with --base <branch>.")
 
 
+def git_paths(tree, *names):
+    args = [arg for name in names for arg in ("--git-path", name)]
+    return [Path(line) for line in git(tree, "rev-parse", "--path-format=absolute", *args).stdout.splitlines()]
+
+
 def rebasing_branch(tree):
-    for marker in ("rebase-merge", "rebase-apply"):
-        head_name = Path(git(tree, "rev-parse", "--path-format=absolute", "--git-path", f"{marker}/head-name").stdout.strip())
+    for head_name in git_paths(tree, "rebase-merge/head-name", "rebase-apply/head-name"):
         if head_name.is_file():
             return head_name.read_text().strip().removeprefix("refs/heads/")
     return None
@@ -75,8 +81,9 @@ def worktree_holding(repo, branch):
 
 
 def operation_in_progress(tree):
-    for marker in ("rebase-merge", "rebase-apply", "MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD"):
-        if Path(git(tree, "rev-parse", "--path-format=absolute", "--git-path", marker).stdout.strip()).exists():
+    markers = ("rebase-merge", "rebase-apply", "MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD")
+    for marker, path in zip(markers, git_paths(tree, *markers)):
+        if path.exists():
             return marker
     return None
 
@@ -92,9 +99,18 @@ def refuse_if_unsafe(tree, branch):
 
 
 def has_unpushed_work(tree):
-    if git(tree, "rev-parse", "--abbrev-ref", "@{u}").returncode == 0:
-        return bool(git(tree, "log", "@{u}..HEAD", "--oneline").stdout.strip())
-    return not git(tree, "branch", "-r", "--contains", "HEAD").stdout.strip()
+    return bool(git(tree, "rev-list", "-n1", "HEAD", "--not", "--remotes=origin").stdout.strip())
+
+
+def remove_if_pushed(repo, path, keep_advice):
+    dirty = git(path, "status", "--porcelain").stdout.strip()
+    if dirty:
+        stop(f"{path} holds uncommitted changes:\n{dirty}\n{keep_advice}")
+    if has_unpushed_work(path):
+        stop(f"{path} holds commits that origin does not have. {keep_advice}")
+    remove = git(repo, "worktree", "remove", str(path))
+    if remove.returncode != 0:
+        stop(f"removing {path} failed: {remove.stderr.strip()}")
 
 
 def own_worktree_path(repo, branch):
@@ -104,12 +120,7 @@ def own_worktree_path(repo, branch):
 def add_worktree(repo, branch):
     path = own_worktree_path(repo, branch)
     if path.is_dir():
-        dirty = git(path, "status", "--porcelain").stdout.strip()
-        if dirty or has_unpushed_work(path):
-            stop(f"{path} exists and holds uncommitted or unpushed work. Do not delete it. Ask the user how to proceed.")
-        remove = git(repo, "worktree", "remove", str(path))
-        if remove.returncode != 0:
-            stop(f"removing the leftover worktree {path} failed: {remove.stderr.strip()}")
+        remove_if_pushed(repo, path, "It is a leftover worktree. Do not delete it. Ask the user how to proceed.")
 
     if git(repo, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}").returncode == 0:
         add = git(repo, "worktree", "add", str(path), branch)
@@ -127,15 +138,25 @@ def remove_worktree(path):
     repo = main_clone_of(path)
     if path == repo.resolve():
         stop(f"{path} is the main clone, not a worktree. Leave it in place.")
-    dirty = git(path, "status", "--porcelain").stdout.strip()
-    if dirty:
-        stop(f"{path} holds uncommitted changes:\n{dirty}\nKeep the worktree and tell the user its path.")
-    if has_unpushed_work(path):
-        stop(f"{path} holds commits that origin does not have. The push did not land. Keep the worktree and tell the user its path.")
-    remove = git(repo, "worktree", "remove", str(path))
-    if remove.returncode != 0:
-        stop(f"removing {path} failed: {remove.stderr.strip()}")
+    remove_if_pushed(repo, path, "Keep the worktree and tell the user its path.")
     print(f"REMOVED: {path}")
+
+def print_remote_state(tree, branch):
+    remote = f"origin/{branch}"
+    lease = git(tree, "rev-parse", "--verify", "--quiet", f"refs/remotes/{remote}").stdout.strip()
+    if not lease:
+        print("LEASE: none")
+        return
+    counts = git(tree, "rev-list", "--left-right", "--count", f"HEAD...{remote}").stdout.split()
+    ahead, behind = int(counts[0]), int(counts[1])
+    if ahead == 0 and behind > 0:
+        ff = git(tree, "merge", "--ff-only", remote)
+        if ff.returncode != 0:
+            stop(f"fast-forwarding {branch} to {remote} failed: {ff.stderr.strip()}")
+        behind = 0
+    print(f"LEASE: {lease}")
+    print(f"AHEAD: {ahead}")
+    print(f"BEHIND: {behind}")
 
 
 def main():
@@ -158,10 +179,11 @@ def main():
     if branch == base:
         stop(f"{branch} is the base branch itself. Ask the user which branch to update.")
 
-    fetch = git(repo, "fetch", "origin", base)
-    if fetch.returncode != 0:
-        stop(f"fetching {base} failed: {fetch.stderr.strip()}")
-    git(repo, "fetch", "origin", branch)  # A branch that was never pushed has no remote ref to fetch.
+    # A branch that was never pushed has no remote ref, which fails the combined fetch.
+    if git(repo, "fetch", "origin", base, branch).returncode != 0:
+        fetch = git(repo, "fetch", "origin", base)
+        if fetch.returncode != 0:
+            stop(f"fetching {base} failed: {fetch.stderr.strip()}")
     git(repo, "worktree", "prune")
 
     holder = worktree_holding(repo, branch)
@@ -178,7 +200,9 @@ def main():
 
     print(f"MODE: {mode}")
     print(f"BASE: origin/{base}")
+    print_remote_state(holder, branch)
     print(f"WORKSPACE_PATH: {holder}")
+
 
 
 if __name__ == "__main__":
