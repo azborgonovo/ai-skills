@@ -16,13 +16,18 @@ With --remove <path>, removes that worktree and prints "REMOVED: <path>", but on
 holds no uncommitted change and no commit that origin lacks. git worktree remove checks only
 the first, so a rejected push followed by a plain removal loses the updated branch.
 
+With --project <group/project>, the repository is the clone whose origin URL ends in that
+path: the current directory first, then a bounded search of the home folder.
+
 Examples:
   prepare_update_workspace.py
+  prepare_update_workspace.py --project acme/platform/my-service --branch feat/login --base main
   prepare_update_workspace.py --repo-root ~/dev/my-service --branch feat/login --base develop
   prepare_update_workspace.py --remove ~/dev/my-service.update-feat-login
 """
 
 import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -39,6 +44,39 @@ def git(repo, *args):
 def stop(reason):
     print(f"STOP: {reason}")
     sys.exit(1)
+
+
+def origin_is(tree, project):
+    url = git(tree, "remote", "get-url", "origin").stdout.strip().removesuffix(".git").removesuffix("/")
+    return url.endswith((f"/{project}", f":{project}"))
+
+
+SKIPPED_DIRS = {"Library", "node_modules", "Applications", "Pictures", "Music", "Movies"}
+
+
+def walk_clones(project, name=None):
+    home = Path.home()
+    for dirpath, dirnames, _ in os.walk(home):
+        here = Path(dirpath)
+        if (name is None or here.name == name) and (here / ".git").is_dir() and origin_is(here, project):
+            return here
+        # A clone can hold other clones, so the walk goes on below one.
+        if len(here.relative_to(home).parts) >= 5:
+            dirnames[:] = []
+        else:
+            dirnames[:] = [d for d in dirnames if d not in SKIPPED_DIRS and not d.startswith(".")]
+    return None
+
+
+def find_clone(project):
+    project = project.strip("/")
+    if origin_is(Path.cwd(), project):
+        return Path.cwd()
+    # Most clones carry the name of their project, which saves a git call per repository.
+    clone = walk_clones(project, project.rsplit("/", 1)[-1]) or walk_clones(project)
+    if clone:
+        return clone
+    stop(f"no clone of {project} under {Path.home()}. Ask the user for the path of one and re-run with --repo-root <path>.")
 
 
 def main_clone_of(path):
@@ -162,6 +200,7 @@ def print_remote_state(tree, branch):
 def main():
     ap = argparse.ArgumentParser(description="Pick the working tree in which a branch gets updated with its base.")
     ap.add_argument("--repo-root", default=".", help="Any path inside the repository (default: the current directory)")
+    ap.add_argument("--project", help="Code host path of the repository, such as acme/my-service, to find its clone")
     ap.add_argument("--branch", help="Branch to update (default: the branch checked out at --repo-root)")
     ap.add_argument("--base", help="Base branch on origin (default: origin/HEAD)")
     ap.add_argument("--remove", metavar="PATH", help="Remove this worktree once its branch is fully pushed, then exit")
@@ -170,7 +209,7 @@ def main():
         remove_worktree(args.remove)
         return
 
-    start = Path(args.repo_root).expanduser().resolve()
+    start = find_clone(args.project) if args.project else Path(args.repo_root).expanduser().resolve()
     repo = main_clone_of(start)
     branch = args.branch or git(start, "branch", "--show-current").stdout.strip() or rebasing_branch(start)
     if not branch:
