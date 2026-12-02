@@ -72,6 +72,7 @@ Guidelines that keep execution aligned with proven engineering practices.
 Everyday git workflows with safe defaults that never put local or remote work at risk.
 
 - **[/update-branch](skills/git-workflow/update-branch/SKILL.md)** — Rebases a branch onto its base branch, or merges the base when a rebase is not an option. *Auto · Trial*
+- **[/fix-failing-pipeline](skills/git-workflow/fix-failing-pipeline/SKILL.md)** — Fixes a failed MR or PR pipeline when the change caused the failure, and reports a failure that the base branch shares. *Auto · Trial*
 
 ### `planning`
 
