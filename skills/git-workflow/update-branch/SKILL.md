@@ -6,9 +6,10 @@ description: >
   resolved every conflict without doubt and every test passed, and asks first when not. It never
   uses a plain --force, and it never disturbs uncommitted work: a clone on another branch gets a
   separate git worktree. Given a GitLab MR or GitHub PR link, it first asks the code host to rebase,
-  and falls back to the local flow on a conflict.
+  and falls back to the local flow on a conflict. Use when the user asks to rebase, update, or sync
+  a branch, an MR, or a PR with its base, or when a workflow hands over an MR or PR link that is
+  behind its target or has conflicts.
 argument-hint: "[branch | MR/PR link] [--base <branch>] [merge]"
-disable-model-invocation: true
 ---
 
 # Update Branch
