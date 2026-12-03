@@ -11,9 +11,9 @@ collide with a branch already checked out elsewhere).
 Handles locating the clone across common project-root conventions (there's no one
 standard location, and hardcoding one breaks for anyone who doesn't use it), and refuses
 to clobber a leftover worktree from a prior crashed run unless it's fully pushed. When
-the clone itself already has the source branch checked out, it works there instead of
-adding a worktree: the user is looking at that directory, and a second checkout of one
-branch isn't possible anyway. Uses subprocess argument lists throughout, never a shell —
+the source branch is already checked out, in the clone or in another worktree, it works
+there instead of adding a worktree: the user is looking at that directory, and a second
+checkout of one branch isn't possible anyway. Uses subprocess argument lists throughout, never a shell —
 so there's no bash/PowerShell dialect to get wrong, and no quoting to get subtly right.
 
 Callers resolve this path as "${CLAUDE_PLUGIN_ROOT:-$(dirname "$(dirname "$(readlink -f
@@ -22,9 +22,10 @@ CLAUDE_PLUGIN_ROOT is set when the skill runs from an installed plugin, and when
 instead runs from a directory symlinked into ~/.claude/skills, resolving the SKILL.md's
 own real path is the only anchor that still points here.
 
-On success, prints "MODE: worktree" or "MODE: main-clone", then "WORKSPACE_PATH: <path>"
-as the last line. The mode tells the caller whether that path is disposable: only a
-worktree gets removed at the end. On any refusal, prints "STOP: <reason>" and exits
+On success, prints "MODE: worktree", "MODE: main-clone" or "MODE: existing-worktree",
+then "WORKSPACE_PATH: <path>" as the last line. The mode tells the caller whether that
+path is disposable: only a worktree that this run created ("worktree") gets removed at
+the end. On any refusal, prints "STOP: <reason>" and exits
 non-zero — the calling skill should stop and ask the user how to proceed rather than
 working around it.
 
@@ -101,10 +102,11 @@ def worktree_holding(repo, branch):
     return None
 
 
-def reuse_main_clone(repo, branch):
-    """The clone already holds the branch, so commit there instead of asking. A worktree
+def reuse_checkout(repo, branch, mode):
+    """A checkout already holds the branch, so commit there instead of asking. A worktree
     would only move the work somewhere the user is not looking."""
-    dirty = run("git", "-C", str(repo), "status", "--porcelain").stdout.strip()
+    # Untracked files, such as node_modules, are never part of a fix commit, so they do not block.
+    dirty = run("git", "-C", str(repo), "status", "--porcelain", "--untracked-files=no").stdout.strip()
     if dirty:
         stop(
             f"{repo} has {branch} checked out with uncommitted changes:\n{dirty}\n"
@@ -123,7 +125,7 @@ def reuse_main_clone(repo, branch):
             f"{branch} in {repo} cannot fast-forward to origin/{branch}: {ff.stderr.strip()}. "
             "The local branch holds commits that the remote does not, or it diverged."
         )
-    print("MODE: main-clone")
+    print(f"MODE: {mode}")
     print(f"WORKSPACE_PATH: {repo}")
 
 
@@ -166,15 +168,11 @@ def main():
 
     if not args.detach_sha:
         holder = worktree_holding(repo, args.source_branch)
-        if holder and holder.resolve() == repo.resolve():
-            reuse_main_clone(repo, args.source_branch)
-            return
         if holder:
-            stop(
-                f"{args.source_branch} is checked out at {holder}, which is neither the main "
-                f"clone nor a worktree of this run. Another agent likely holds it. Report this "
-                "to the user and ask how to proceed."
-            )
+            own = repo.parent / f"{repo.name}.{args.purpose}-{args.change_id}"
+            mode = {repo.resolve(): "main-clone", own.resolve(): "worktree"}.get(holder.resolve(), "existing-worktree")
+            reuse_checkout(holder, args.source_branch, mode)
+            return
 
     worktree_path = repo.parent / f"{repo.name}.{args.purpose}-{args.change_id}"
 
