@@ -73,7 +73,7 @@ Everyday git workflows with safe defaults that never put local or remote work at
 
 - **[/update-branch](skills/git-workflow/update-branch/SKILL.md)** — Rebases a branch onto its base branch, or merges the base when a rebase is not an option. *Auto · Trial*
 - **[/fix-failing-pipeline](skills/git-workflow/fix-failing-pipeline/SKILL.md)** — Fixes a failed MR or PR pipeline when the change caused the failure, and reports a failure that the base branch shares. *Auto · Trial*
-- **[/pending-release](skills/git-workflow/pending-release/SKILL.md)** — Lists the MRs or PRs that the next production deploy ships, with a summary, the author, and a link for each. *Auto · Trial*
+- **[/what-is-shipping](skills/git-workflow/what-is-shipping/SKILL.md)** — Lists the MRs or PRs that the next production deploy ships, with a summary, the author, and a link for each. *Auto · Trial*
 
 ### `planning`
 

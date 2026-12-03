@@ -23,6 +23,6 @@
   "skills": [
     "./update-branch",
     "./fix-failing-pipeline",
-    "./pending-release"
+    "./what-is-shipping"
   ]
 }
