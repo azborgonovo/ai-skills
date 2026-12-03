@@ -138,27 +138,18 @@ Read the template chosen in Step 3 before you draft, and cover every section tha
 
 ### Keep it short
 
-A thorough investigation does not need a long comment. The reader must get the verdict from the first lines, and finish the comment in two minutes.
+**The test**: read the draft as one message to a colleague who must act on it today. Cut every sentence that does not change what they do. The excess is nearly always transcript: evidence quoted twice, a restated conclusion, or how you investigated. An implementation recipe, a minor follow-up for the merge request, and background that the item already gives are excess too.
 
-- **Open with the verdict.** Under the attribution line, write the **Summary** of the template in one or two sentences. A reader who stops there must know what to do next.
-- **Stay within 250 words.** Do not count the attribution line, code blocks, or quoted log lines. Count with `wc -w` before you post, and cut until the draft fits. If the root cause has several interacting factors, you can go up to 400 words.
-- **Give each section at most four sentences, or four one-line bullets.** Use a bullet list for three or more parallel items, such as callers or rollout steps. A bullet that needs a second line holds two points.
-- **Cite at most five `file:line` references**, for the claims that the conclusion rests on. Name each one once, and close with no list of "files touched".
-- **Cite the strongest evidence for a point once.** When several sources confirm one fact, cite the most direct one.
-- **Match depth to merit, not to symmetry.** Give the clear pick the fuller explanation, and dispatch a weaker alternative in one clause.
+- **Open with the verdict.** Every comment starts with the **Summary** of its template. A reader who stops there must know what to do next.
+- **Stay within 300 words.** Do not count the attribution line, code blocks, or quoted log lines.
+- **Use a bullet list for three or more parallel items**, such as rollout steps. Keep each bullet to one line.
+- **Cite each fact once, from its most direct source.** Use at most five `file:line` references, and close with no list of files touched.
+- **Match depth to merit, not to symmetry.** Give the clear pick the fuller explanation, and dispatch a weaker alternative in one line.
 - **Show one snippet for a repeated gap.** Quote the shortest excerpt that carries the argument, and cite the other places by `file:line`.
 - **Describe an artifact or show it, and not both.** Include the artifact only when the reader must recognize it or act on its exact contents.
+- **If a gap in the evidence lowers your confidence, name it in one clause.**
 
-### Leave out
-
-- **How you investigated**: the searches, the agents, and the repos where you found nothing. If a gap in the evidence lowers your confidence in the conclusion, mention it in one clause.
-- **The implementation recipe**: component names, props, test files, and field-by-field schema changes. Name what changes in each repo in one line. The engineer who picks up the item finds the rest.
-- **Minor risks**: keep at most three, and only the ones that block the work, need a decision, or break something if nobody acts on them. A follow-up such as a test fixture to update belongs in the merge request.
-- **Background that the item already gives**, such as the audit finding or the linked ticket that the description names.
-
-**The test before you post**: read the draft as one message to a colleague who must act on it today. Cut every sentence that does not change what they do. The summary that you give the user in the conversation is a good length calibration. When the comment runs markedly longer, the excess is nearly always transcript: evidence quoted twice, a restated conclusion, or the path you took instead of the finding.
-
-**Posting a follow-up comment**: link or name the earlier comment, and give only what changed. That is the new evidence, and which earlier conclusions it confirms, sharpens, or kills. A correction is different, see Step 11.
+**Posting a follow-up comment**: link or name the earlier comment. Open with what changed in the verdict. Then give only the new evidence, and which earlier conclusions it confirms, sharpens, or kills. A correction is different, see Step 11.
 
 ### Write it in plain English
 
@@ -174,4 +165,4 @@ For a dry run, write the finished comment to a file, report the path, and show t
 
 Otherwise, post the comment through the tracker adapter's comment call, with no separate approval checkpoint. The Step 9 verification is the safety gate.
 
-**If a comment you already posted turns out wrong**, post a new comment that says explicitly that it supersedes the previous one. A stale checkout is a common cause. Explain what changed and why. Never edit or delete the earlier comment, because readers who saw it need the correction to be visible.
+**If a comment you already posted turns out wrong**, post a new comment that opens with the corrected verdict and says explicitly that it supersedes the previous one. A stale checkout is a common cause. Explain what changed and why. Never edit or delete the earlier comment, because readers who saw it need the correction to be visible.

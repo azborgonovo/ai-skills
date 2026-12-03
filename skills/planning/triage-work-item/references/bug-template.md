@@ -1,15 +1,15 @@
 # Bug analysis comment template
 
-Use this template when Step 3 classifies the item as a bug. It is a generic shape, not a fixed format. When a section genuinely does not apply, drop it instead of padding it. The whole comment stays within the word limit of Step 10.
+Use this template when Step 3 classifies the item as a bug. It is a generic shape, not a fixed format. When a section genuinely does not apply, drop it instead of padding it.
 
 ```markdown
 Triaged with 🤖 using <model> (<effort> effort):
 
 **Summary**
-<One or two sentences: the root cause and the recommended fix.>
+<The root cause and the recommended fix. The sections below support this, and do not repeat it.>
 
 **What's happening**
-<At most three sentences: the mechanism, tied directly to the symptom that the reporter described. Name the concrete request, action, or flow. Do not restate the issue title in the abstract.>
+<The mechanism, tied directly to the symptom that the reporter described. Name the concrete request, action, or flow. Do not restate the issue title in the abstract.>
 
 **Root cause**
 <The verified code path, configuration value, or data condition, with its `file:line`. When a snippet shows the bug more clearly than prose does, include it.>
@@ -18,14 +18,14 @@ Triaged with 🤖 using <model> (<effort> effort):
 <verified code snippet>
 ```
 
-<One or two sentences on why this code produces the reported symptom.>
+<Why this code produces the reported symptom.>
 
 **Why it's specific to this case** (omit when it does not apply)
-<One or two sentences: why this customer, input, timing, or scale triggers the problem when others apparently do not.>
+<Why this customer, input, timing, or scale triggers the problem when others apparently do not.>
 
 **Proposed fixes**
-- <The recommended fix, in one line>.
-- <An alternative with its trade-off, in one line, only when a second fix is reasonable>.
+- <The recommended fix>.
+- <An alternative with its trade-off, in one line>.
 ```
 
 ## Notes
