@@ -46,7 +46,7 @@ When there are no open threads, skip to Step 10 and report that there is nothing
 
 ### Step 3: Prepare the fix workspace
 
-This step commits and pushes to the source branch of the change, so the workspace sits on that branch, and never detaches at a SHA. A bundled script picks the workspace. Do not ask the user which one to use. When the user's clone already has the source branch checked out, the script works there. Otherwise it adds a separate worktree. **Never** switch the branch of the user's clone.
+This step commits and pushes to the source branch of the change, so the workspace sits on that branch, and never detaches at a SHA. A bundled script picks the workspace. Do not ask the user which one to use. When the user's clone or another worktree already has the source branch checked out, and it holds no uncommitted changes to tracked files, the script works there. Otherwise it adds a separate worktree. **Never** switch the branch of the user's clone.
 
 ```bash
 PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT:-$(dirname "$(dirname "$(readlink -f "<skill_dir>/SKILL.md")")")}"
@@ -55,7 +55,7 @@ python3 "$PLUGIN_ROOT/scripts/setup_workspace.py" --repo-path <repo_path> --sour
 
 Use `python` in place of `python3` when `python3` is not on `PATH`. `<repo_path>` is the relative shape that the host adapter states.
 
-On success it prints two lines. `MODE:` is `main-clone` or `worktree`, and Step 9 reads it. `WORKSPACE_PATH: <path>` is the workspace. Use that path for every read, every edit, and every commit from here on.
+On success it prints two lines. `MODE:` is `main-clone`, `existing-worktree`, or `worktree`, and Step 9 reads it. Only `worktree` is a worktree that this run created. `WORKSPACE_PATH: <path>` is the workspace. Use that path for every read, every edit, and every commit from here on.
 
 A new worktree has no installed dependencies, such as `node_modules`. If `MODE:` is `worktree`, install them with the lockfile command of the repo before Step 5 runs a test.
 
@@ -105,7 +105,7 @@ A human reviewer reads every reply. Write short sentences in the active voice, d
 
 ### Step 9: Remove the worktree
 
-When Step 3 printed `MODE: worktree`, remove that worktree now, even when an earlier step failed partway through. Remove nothing when it printed `MODE: main-clone`, or when it stopped before it printed a path.
+When Step 3 printed `MODE: worktree`, remove that worktree now, even when an earlier step failed partway through. Remove nothing when it printed `MODE: main-clone` or `MODE: existing-worktree`, or when it stopped before it printed a path.
 
 ```bash
 git -C <repo_path> worktree remove <worktree_path>
