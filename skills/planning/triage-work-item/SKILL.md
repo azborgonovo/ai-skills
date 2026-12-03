@@ -136,18 +136,25 @@ A subagent's report is a *claim*, not a fact. It can misstate a line number, par
 
 Read the template chosen in Step 3 before you draft, and cover every section that it marks as required. Write in the tracker's markup dialect from Step 4.
 
-### Keep it tight
+### Keep it short
 
-A thorough investigation does not need a long comment. Size each section by what the reader needs, not by how much you found:
+A thorough investigation does not need a long comment. The reader must get the verdict from the first lines, and finish the comment in two minutes.
 
+- **Open with the verdict.** Under the attribution line, write the **Summary** of the template in one or two sentences. A reader who stops there must know what to do next.
+- **Stay within 250 words.** Do not count the attribution line, code blocks, or quoted log lines. Count with `wc -w` before you post, and cut until the draft fits. If the root cause has several interacting factors, you can go up to 400 words.
+- **Give each section at most four sentences, or four one-line bullets.** Use a bullet list for three or more parallel items, such as callers or rollout steps. A bullet that needs a second line holds two points.
+- **Cite at most five `file:line` references**, for the claims that the conclusion rests on. Name each one once, and close with no list of "files touched".
 - **Cite the strongest evidence for a point once.** When several sources confirm one fact, cite the most direct one.
-- **Name each file and line once.** Do not close with a list of "files touched" that the sections already named.
 - **Match depth to merit, not to symmetry.** Give the clear pick the fuller explanation, and dispatch a weaker alternative in one clause.
-- **Show one snippet for a repeated gap.** When the same gap sits in several files, quote one and cite the rest by `file:line`.
-- **Quote the shortest excerpt that carries the argument.** Trim a log trace, a request timeline, or a payload to the fields that do the work.
+- **Show one snippet for a repeated gap.** Quote the shortest excerpt that carries the argument, and cite the other places by `file:line`.
 - **Describe an artifact or show it, and not both.** Include the artifact only when the reader must recognize it or act on its exact contents.
 
-A section can run long when the substance needs it, such as a root cause with several interacting factors. Keep it to one tight paragraph even then, with no bulleted sub-structure.
+### Leave out
+
+- **How you investigated**: the searches, the agents, and the repos where you found nothing. If a gap in the evidence lowers your confidence in the conclusion, mention it in one clause.
+- **The implementation recipe**: component names, props, test files, and field-by-field schema changes. Name what changes in each repo in one line. The engineer who picks up the item finds the rest.
+- **Minor risks**: keep at most three, and only the ones that block the work, need a decision, or break something if nobody acts on them. A follow-up such as a test fixture to update belongs in the merge request.
+- **Background that the item already gives**, such as the audit finding or the linked ticket that the description names.
 
 **The test before you post**: read the draft as one message to a colleague who must act on it today. Cut every sentence that does not change what they do. The summary that you give the user in the conversation is a good length calibration. When the comment runs markedly longer, the excess is nearly always transcript: evidence quoted twice, a restated conclusion, or the path you took instead of the finding.
 
@@ -159,7 +166,7 @@ The reader is often not the author of the code, and sometimes not an engineer. W
 
 Make a cited commit reachable. Derive the repo's web URL from `git remote get-url origin`, and write a markdown link with readable text, such as "the batch-size cap raised in abc1234". When the remote resolves to no web URL, write the short SHA plus the commit subject. The tracker adapter records whether the tracker links a bare SHA.
 
-Where plain English pulls against the length test, the length test wins. When a plain-English writing skill such as `simple-english` is available, apply it to the draft before Step 11.
+Where plain English pulls against the word limit, the word limit wins. When a plain-English writing skill such as `simple-english` is available, apply it to the draft before Step 11.
 
 ## Step 11: Post the comment, or hold it for a dry run
 
