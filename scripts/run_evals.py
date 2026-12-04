@@ -46,6 +46,7 @@ GRANTS: dict[str, list[str]] = {
     "code-review": ["Write", "Edit", "Bash", "ToolSearch"],  # stub CLIs, git, MCP lookup
     "decisions": ["Write", "Edit"],
     "engineering-practices": ["Write", "Edit"],
+    "git-workflow": ["Bash"],  # stub CLIs
     "planning": ["Write", "Edit", "Bash", "ToolSearch"],
 }
 
