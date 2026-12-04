@@ -43,6 +43,8 @@ An existing usage in the codebase is not a standard. When the project already do
 
 Fetch the current documentation of each candidate, because APIs change after training data. When a `find-docs` skill is available, invoke it. Otherwise run `npx ctx7@latest library "<name>"`, then `npx ctx7@latest docs <id> "<focused question matching the task>"`. When neither is available, use `WebFetch` on the official page.
 
+Run the lookup before you report that it is unavailable. When it fails, name the command and the error, and tell the user which official page to check the API against. Never report a lookup that you did not run.
+
 Take the docs from the domain of the vendor, such as `learn.microsoft.com`, and not from a blog or an aggregator. For a package, follow the docs link on its registry listing.
 
 Read the section for the task, plus any section titled "Best practices", "Recommendations", "Security considerations", "Performance", or "Production". Those sections carry the options, the ordering constraints, and the caveats that the minimal snippet omits. Follow what they recommend.

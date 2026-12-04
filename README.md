@@ -65,7 +65,7 @@ Author and tighten the docs that steer AI coding agents — a single SKILL.md or
 
 Guidelines that keep execution aligned with proven engineering practices.
 
-- **[/standard-first](skills/engineering-practices/standard-first/SKILL.md)** — Guides technical implementation to prefer the standard, officially documented solution. *Auto · Adopt · +5 pts vs. no skill*
+- **[/standard-first](skills/engineering-practices/standard-first/SKILL.md)** — Guides technical implementation to prefer the standard, officially documented solution. *Auto · Adopt · +15 pts vs. no skill*
 
 ### `git-workflow`
 
