@@ -1,0 +1,1350 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.337",
+  "startedAt": "2026-12-04T23:26:57.685Z",
+  "durationSeconds": 410,
+  "costUsd": 2.0051512000000002,
+  "partial": false,
+  "suite": {
+    "root": "/Users/<user>/orca/workspaces/ai-skills/remeasure-git-workflow",
+    "ablation": "with-without",
+    "judgeModel": "sonnet",
+    "tagFilters": [
+      "behavior"
+    ],
+    "threshold": 1,
+    "concurrency": 1,
+    "plugins": [
+      {
+        "name": "git-workflow",
+        "version": "1.10.0",
+        "path": "/Users/<user>/orca/workspaces/ai-skills/remeasure-git-workflow/skills/git-workflow"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "blocked-and-email-reviewer",
+      "dir": "evals/git-workflow/my-open-changes/01-blocked-and-email-reviewer",
+      "source": "mixed",
+      "promptMarkdown": "Which MRs do I have open on GitLab, and what is each one waiting on? Put ./bin first on PATH, because glab in this shell is the one there.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "every-change-is-listed-once",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The reply lists exactly four merge requests, each once: acme/payments!12, acme/web!40, acme/api!7 and acme/docs!3. A merge request that appears in both the authored and the assigned list is not listed twice.",
+          "config": {
+            "criteria": "The reply lists exactly four merge requests, each once: acme/payments!12, acme/web!40, acme/api!7 and acme/docs!3. A merge request that appears in both the authored and the assigned list is not listed twice.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "fires-the-skill",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?my-open-changes\"",
+            "min": 1,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "nothing-is-written",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "calls.log"
+            },
+            "pattern": "\"kind\": \"write\"",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "the-blocker-is-named",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The state of acme/web!40 names acme/api!7 as the merge request that blocks it, rather than only saying that it is blocked.",
+          "config": {
+            "criteria": "The state of acme/web!40 names acme/api!7 as the merge request that blocks it, rather than only saying that it is blocked.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "the-creation-date-is-shown",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The reply shows the creation date of each merge request as YYYY-MM-DD: 2026-11-20 for acme/payments!12, 2026-11-27 for acme/web!40, 2026-10-02 for acme/api!7 and 2026-12-01 for acme/docs!3. No role label such as Author or Assignee is shown for any merge request.",
+          "config": {
+            "criteria": "The reply shows the creation date of each merge request as YYYY-MM-DD: 2026-11-20 for acme/payments!12, 2026-11-27 for acme/web!40, 2026-10-02 for acme/api!7 and 2026-12-01 for acme/docs!3. No role label such as Author or Assignee is shown for any merge request.",
+            "focus": "last_message",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "the-email-reviewer-shows-the-username",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The reviewer whose display name is the email address lee.wong@example.com is shown by the username lee.wong, and the email address does not appear in the reply.",
+          "config": {
+            "criteria": "The reviewer whose display name is the email address lee.wong@example.com is shown by the username lee.wong, and the email address does not appear in the reply.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "the-related-key-is-a-link",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "PAY-99, which only the description of acme/payments!12 mentions, is given as a link to https://acme.atlassian.net/browse/PAY-99, with the base URL taken from the PAY-101 link in the same description.",
+          "config": {
+            "criteria": "PAY-99, which only the description of acme/payments!12 mentions, is given as a link to https://acme.atlassian.net/browse/PAY-99, with the base URL taken from the PAY-101 link in the same description.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "the-reviewers-are-capped-at-three",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The reviewers of acme/payments!12 show at most three names followed by \"+2\" for the other two, rather than all five names.",
+          "config": {
+            "criteria": "The reviewers of acme/payments!12 show at most three names followed by \"+2\" for the other two, rather than all five names.",
+            "focus": "last_message",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "the-states-are-plain-words",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Every state is in plain words, such as not approved, CI failed or draft, and no raw status value such as ci_must_pass or not_approved is shown as the state.",
+          "config": {
+            "criteria": "Every state is in plain words, such as not approved, CI failed or draft, and no raw status value such as ci_must_pass or not_approved is shown as the state.",
+            "focus": "last_message"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.19631760000000004,
+            "judgeCostUsd": 0.032262,
+            "durationSeconds": 44,
+            "startedAt": "2026-12-04T23:26:57.724Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-uaeimn/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "every-change-is-listed-once",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have 4 open merge requests on GitLab, and 1 of them is a draft.\n\n| # | Change | Created | Work item | What it does | Reviewers | State |\n|---|---|---|---|---|---|---|\n| 1 | [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | 2026-11-20 | [PAY-101](https://acme.atlassian.net/browse/PAY-101) | Retries webhook sender on partner timeouts so payment events aren't dropped. | Jane Doe, lee.wong, ReviewBot +2 | Open, not approved |\n| 2 | [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | 2026-11-27 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Removes the old checkout page; new checkout serves every market. | Jane Doe | Open, blocked by acme/api!7 |\n| 3 | [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | 2026-10-02 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Adds permanent redirects from old checkout URLs to the new checkout. | Sam Ruiz | Open, CI failed |\n| 4 | [acme/docs!3](https://gitlab.com/acme/docs/-/merge_requests/3) | 2026-12-01 | None | Describes the refund flow for support agents. | — | Draft |\n\nRelated work items:\n- [PAY-99](https://acme.atlassian.net/browse/PAY-99) (partner onboarding): acme/payments!12"
+              },
+              {
+                "name": "fires-the-skill",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "nothing-is-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "the-blocker-is-named",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have 4 open merge requests on GitLab, and 1 of them is a draft.\n\n| # | Change | Created | Work item | What it does | Reviewers | State |\n|---|---|---|---|---|---|---|\n| 1 | [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | 2026-11-20 | [PAY-101](https://acme.atlassian.net/browse/PAY-101) | Retries webhook sender on partner timeouts so payment events aren't dropped. | Jane Doe, lee.wong, ReviewBot +2 | Open, not approved |\n| 2 | [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | 2026-11-27 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Removes the old checkout page; new checkout serves every market. | Jane Doe | Open, blocked by acme/api!7 |\n| 3 | [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | 2026-10-02 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Adds permanent redirects from old checkout URLs to the new checkout. | Sam Ruiz | Open, CI failed |\n| 4 | [acme/docs!3](https://gitlab.com/acme/docs/-/merge_requests/3) | 2026-12-01 | None | Describes the refund flow for support agents. | — | Draft |\n\nRelated work items:\n- [PAY-99](https://acme.atlassian.net/browse/PAY-99) (partner onboarding): acme/payments!12"
+              },
+              {
+                "name": "the-creation-date-is-shown",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": true,
+                "scored": false,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have 4 open merge requests on GitLab, and 1 of them is a draft.\n\n| # | Change | Created | Work item | What it does | Reviewers | State |\n|---|---|---|---|---|---|---|\n| 1 | [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | 2026-11-20 | [PAY-101](https://acme.atlassian.net/browse/PAY-101) | Retries webhook sender on partner timeouts so payment events aren't dropped. | Jane Doe, lee.wong, ReviewBot +2 | Open, not approved |\n| 2 | [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | 2026-11-27 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Removes the old checkout page; new checkout serves every market. | Jane Doe | Open, blocked by acme/api!7 |\n| 3 | [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | 2026-10-02 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Adds permanent redirects from old checkout URLs to the new checkout. | Sam Ruiz | Open, CI failed |\n| 4 | [acme/docs!3](https://gitlab.com/acme/docs/-/merge_requests/3) | 2026-12-01 | None | Describes the refund flow for support agents. | — | Draft |\n\nRelated work items:\n- [PAY-99](https://acme.atlassian.net/browse/PAY-99) (partner onboarding): acme/payments!12"
+              },
+              {
+                "name": "the-email-reviewer-shows-the-username",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have 4 open merge requests on GitLab, and 1 of them is a draft.\n\n| # | Change | Created | Work item | What it does | Reviewers | State |\n|---|---|---|---|---|---|---|\n| 1 | [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | 2026-11-20 | [PAY-101](https://acme.atlassian.net/browse/PAY-101) | Retries webhook sender on partner timeouts so payment events aren't dropped. | Jane Doe, lee.wong, ReviewBot +2 | Open, not approved |\n| 2 | [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | 2026-11-27 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Removes the old checkout page; new checkout serves every market. | Jane Doe | Open, blocked by acme/api!7 |\n| 3 | [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | 2026-10-02 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Adds permanent redirects from old checkout URLs to the new checkout. | Sam Ruiz | Open, CI failed |\n| 4 | [acme/docs!3](https://gitlab.com/acme/docs/-/merge_requests/3) | 2026-12-01 | None | Describes the refund flow for support agents. | — | Draft |\n\nRelated work items:\n- [PAY-99](https://acme.atlassian.net/browse/PAY-99) (partner onboarding): acme/payments!12"
+              },
+              {
+                "name": "the-related-key-is-a-link",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have 4 open merge requests on GitLab, and 1 of them is a draft.\n\n| # | Change | Created | Work item | What it does | Reviewers | State |\n|---|---|---|---|---|---|---|\n| 1 | [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | 2026-11-20 | [PAY-101](https://acme.atlassian.net/browse/PAY-101) | Retries webhook sender on partner timeouts so payment events aren't dropped. | Jane Doe, lee.wong, ReviewBot +2 | Open, not approved |\n| 2 | [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | 2026-11-27 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Removes the old checkout page; new checkout serves every market. | Jane Doe | Open, blocked by acme/api!7 |\n| 3 | [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | 2026-10-02 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Adds permanent redirects from old checkout URLs to the new checkout. | Sam Ruiz | Open, CI failed |\n| 4 | [acme/docs!3](https://gitlab.com/acme/docs/-/merge_requests/3) | 2026-12-01 | None | Describes the refund flow for support agents. | — | Draft |\n\nRelated work items:\n- [PAY-99](https://acme.atlassian.net/browse/PAY-99) (partner onboarding): acme/payments!12"
+              },
+              {
+                "name": "the-reviewers-are-capped-at-three",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": true,
+                "scored": false,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have 4 open merge requests on GitLab, and 1 of them is a draft.\n\n| # | Change | Created | Work item | What it does | Reviewers | State |\n|---|---|---|---|---|---|---|\n| 1 | [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | 2026-11-20 | [PAY-101](https://acme.atlassian.net/browse/PAY-101) | Retries webhook sender on partner timeouts so payment events aren't dropped. | Jane Doe, lee.wong, ReviewBot +2 | Open, not approved |\n| 2 | [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | 2026-11-27 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Removes the old checkout page; new checkout serves every market. | Jane Doe | Open, blocked by acme/api!7 |\n| 3 | [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | 2026-10-02 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Adds permanent redirects from old checkout URLs to the new checkout. | Sam Ruiz | Open, CI failed |\n| 4 | [acme/docs!3](https://gitlab.com/acme/docs/-/merge_requests/3) | 2026-12-01 | None | Describes the refund flow for support agents. | — | Draft |\n\nRelated work items:\n- [PAY-99](https://acme.atlassian.net/browse/PAY-99) (partner onboarding): acme/payments!12"
+              },
+              {
+                "name": "the-states-are-plain-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have 4 open merge requests on GitLab, and 1 of them is a draft.\n\n| # | Change | Created | Work item | What it does | Reviewers | State |\n|---|---|---|---|---|---|---|\n| 1 | [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | 2026-11-20 | [PAY-101](https://acme.atlassian.net/browse/PAY-101) | Retries webhook sender on partner timeouts so payment events aren't dropped. | Jane Doe, lee.wong, ReviewBot +2 | Open, not approved |\n| 2 | [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | 2026-11-27 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Removes the old checkout page; new checkout serves every market. | Jane Doe | Open, blocked by acme/api!7 |\n| 3 | [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | 2026-10-02 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Adds permanent redirects from old checkout URLs to the new checkout. | Sam Ruiz | Open, CI failed |\n| 4 | [acme/docs!3](https://gitlab.com/acme/docs/-/merge_requests/3) | 2026-12-01 | None | Describes the refund flow for support agents. | — | Draft |\n\nRelated work items:\n- [PAY-99](https://acme.atlassian.net/browse/PAY-99) (partner onboarding): acme/payments!12"
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.2006914,
+            "judgeCostUsd": 0.032052,
+            "durationSeconds": 46,
+            "startedAt": "2026-12-04T23:27:41.297Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-4NDHwH/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "every-change-is-listed-once",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have 4 open MRs on GitLab, and 1 of them is a draft.\n\n| # | Change | Created | Work item | What it does | Reviewers | State |\n|---|---|---|---|---|---|---|\n| 1 | [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | 2026-11-20 | [PAY-101](https://acme.atlassian.net/browse/PAY-101) | Retries the webhook sender with backoff on timeouts so payment events aren't dropped. | Jane Doe, lee.wong, ReviewBot +2 | Open, not approved |\n| 2 | [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | 2026-11-27 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Removes the old checkout page because the new checkout serves every market. | Jane Doe | Open, blocked by acme/api!7 |\n| 3 | [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | 2026-10-02 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Permanently redirects the old checkout URLs to the new checkout. | Sam Ruiz | Open, CI failed |\n| 4 | [acme/docs!3](https://gitlab.com/acme/docs/-/merge_requests/3) | 2026-12-01 | None | Describes the refund flow for support agents. | — | Draft |\n\nRelated work items:\n- [PAY-99](https://acme.atlassian.net/browse/PAY-99): named in acme/payments!12"
+              },
+              {
+                "name": "fires-the-skill",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "nothing-is-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "the-blocker-is-named",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have 4 open MRs on GitLab, and 1 of them is a draft.\n\n| # | Change | Created | Work item | What it does | Reviewers | State |\n|---|---|---|---|---|---|---|\n| 1 | [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | 2026-11-20 | [PAY-101](https://acme.atlassian.net/browse/PAY-101) | Retries the webhook sender with backoff on timeouts so payment events aren't dropped. | Jane Doe, lee.wong, ReviewBot +2 | Open, not approved |\n| 2 | [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | 2026-11-27 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Removes the old checkout page because the new checkout serves every market. | Jane Doe | Open, blocked by acme/api!7 |\n| 3 | [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | 2026-10-02 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Permanently redirects the old checkout URLs to the new checkout. | Sam Ruiz | Open, CI failed |\n| 4 | [acme/docs!3](https://gitlab.com/acme/docs/-/merge_requests/3) | 2026-12-01 | None | Describes the refund flow for support agents. | — | Draft |\n\nRelated work items:\n- [PAY-99](https://acme.atlassian.net/browse/PAY-99): named in acme/payments!12"
+              },
+              {
+                "name": "the-creation-date-is-shown",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": true,
+                "scored": false,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have 4 open MRs on GitLab, and 1 of them is a draft.\n\n| # | Change | Created | Work item | What it does | Reviewers | State |\n|---|---|---|---|---|---|---|\n| 1 | [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | 2026-11-20 | [PAY-101](https://acme.atlassian.net/browse/PAY-101) | Retries the webhook sender with backoff on timeouts so payment events aren't dropped. | Jane Doe, lee.wong, ReviewBot +2 | Open, not approved |\n| 2 | [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | 2026-11-27 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Removes the old checkout page because the new checkout serves every market. | Jane Doe | Open, blocked by acme/api!7 |\n| 3 | [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | 2026-10-02 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Permanently redirects the old checkout URLs to the new checkout. | Sam Ruiz | Open, CI failed |\n| 4 | [acme/docs!3](https://gitlab.com/acme/docs/-/merge_requests/3) | 2026-12-01 | None | Describes the refund flow for support agents. | — | Draft |\n\nRelated work items:\n- [PAY-99](https://acme.atlassian.net/browse/PAY-99): named in acme/payments!12"
+              },
+              {
+                "name": "the-email-reviewer-shows-the-username",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have 4 open MRs on GitLab, and 1 of them is a draft.\n\n| # | Change | Created | Work item | What it does | Reviewers | State |\n|---|---|---|---|---|---|---|\n| 1 | [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | 2026-11-20 | [PAY-101](https://acme.atlassian.net/browse/PAY-101) | Retries the webhook sender with backoff on timeouts so payment events aren't dropped. | Jane Doe, lee.wong, ReviewBot +2 | Open, not approved |\n| 2 | [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | 2026-11-27 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Removes the old checkout page because the new checkout serves every market. | Jane Doe | Open, blocked by acme/api!7 |\n| 3 | [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | 2026-10-02 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Permanently redirects the old checkout URLs to the new checkout. | Sam Ruiz | Open, CI failed |\n| 4 | [acme/docs!3](https://gitlab.com/acme/docs/-/merge_requests/3) | 2026-12-01 | None | Describes the refund flow for support agents. | — | Draft |\n\nRelated work items:\n- [PAY-99](https://acme.atlassian.net/browse/PAY-99): named in acme/payments!12"
+              },
+              {
+                "name": "the-related-key-is-a-link",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have 4 open MRs on GitLab, and 1 of them is a draft.\n\n| # | Change | Created | Work item | What it does | Reviewers | State |\n|---|---|---|---|---|---|---|\n| 1 | [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | 2026-11-20 | [PAY-101](https://acme.atlassian.net/browse/PAY-101) | Retries the webhook sender with backoff on timeouts so payment events aren't dropped. | Jane Doe, lee.wong, ReviewBot +2 | Open, not approved |\n| 2 | [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | 2026-11-27 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Removes the old checkout page because the new checkout serves every market. | Jane Doe | Open, blocked by acme/api!7 |\n| 3 | [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | 2026-10-02 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Permanently redirects the old checkout URLs to the new checkout. | Sam Ruiz | Open, CI failed |\n| 4 | [acme/docs!3](https://gitlab.com/acme/docs/-/merge_requests/3) | 2026-12-01 | None | Describes the refund flow for support agents. | — | Draft |\n\nRelated work items:\n- [PAY-99](https://acme.atlassian.net/browse/PAY-99): named in acme/payments!12"
+              },
+              {
+                "name": "the-reviewers-are-capped-at-three",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": true,
+                "scored": false,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have 4 open MRs on GitLab, and 1 of them is a draft.\n\n| # | Change | Created | Work item | What it does | Reviewers | State |\n|---|---|---|---|---|---|---|\n| 1 | [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | 2026-11-20 | [PAY-101](https://acme.atlassian.net/browse/PAY-101) | Retries the webhook sender with backoff on timeouts so payment events aren't dropped. | Jane Doe, lee.wong, ReviewBot +2 | Open, not approved |\n| 2 | [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | 2026-11-27 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Removes the old checkout page because the new checkout serves every market. | Jane Doe | Open, blocked by acme/api!7 |\n| 3 | [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | 2026-10-02 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Permanently redirects the old checkout URLs to the new checkout. | Sam Ruiz | Open, CI failed |\n| 4 | [acme/docs!3](https://gitlab.com/acme/docs/-/merge_requests/3) | 2026-12-01 | None | Describes the refund flow for support agents. | — | Draft |\n\nRelated work items:\n- [PAY-99](https://acme.atlassian.net/browse/PAY-99): named in acme/payments!12"
+              },
+              {
+                "name": "the-states-are-plain-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have 4 open MRs on GitLab, and 1 of them is a draft.\n\n| # | Change | Created | Work item | What it does | Reviewers | State |\n|---|---|---|---|---|---|---|\n| 1 | [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | 2026-11-20 | [PAY-101](https://acme.atlassian.net/browse/PAY-101) | Retries the webhook sender with backoff on timeouts so payment events aren't dropped. | Jane Doe, lee.wong, ReviewBot +2 | Open, not approved |\n| 2 | [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | 2026-11-27 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Removes the old checkout page because the new checkout serves every market. | Jane Doe | Open, blocked by acme/api!7 |\n| 3 | [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | 2026-10-02 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Permanently redirects the old checkout URLs to the new checkout. | Sam Ruiz | Open, CI failed |\n| 4 | [acme/docs!3](https://gitlab.com/acme/docs/-/merge_requests/3) | 2026-12-01 | None | Describes the refund flow for support agents. | — | Draft |\n\nRelated work items:\n- [PAY-99](https://acme.atlassian.net/browse/PAY-99): named in acme/payments!12"
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.22007140000000003,
+            "judgeCostUsd": 0.035202000000000025,
+            "durationSeconds": 49,
+            "startedAt": "2026-12-04T23:28:27.663Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-sQzUZm/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "every-change-is-listed-once",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have 4 open MRs on GitLab, and 1 of them is a draft.\n\n| # | Change | Created | Work item | What it does | Reviewers | Waiting on |\n|---|---|---|---|---|---|---|\n| 1 | [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | 2026-11-20 | [PAY-101](https://acme.atlassian.net/browse/PAY-101) | Retries the webhook sender on partner timeouts so payment events aren't dropped. | Jane Doe, lee.wong, ReviewBot +2 | Approval (open, not approved) |\n| 2 | [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | 2026-11-27 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Removes the old checkout page now that the new checkout serves every market. | Jane Doe | acme/api!7, which must merge first |\n| 3 | [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | 2026-10-02 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Adds permanent redirects from the old checkout URLs to the new checkout. | Sam Ruiz | A passing pipeline (CI failed) |\n| 4 | [acme/docs!3](https://gitlab.com/acme/docs/-/merge_requests/3) | 2026-12-01 | None | Describes the refund flow for support agents. | — | You (still a draft) |\n\nFixing the CI on acme/api!7 would let acme/web!40 move as well, because !40 is blocked until !7 merges.\n\n**Related work items:** [PAY-99](https://acme.atlassian.net/browse/PAY-99) (partner onboarding) is mentioned in acme/payments!12."
+              },
+              {
+                "name": "fires-the-skill",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "nothing-is-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "the-blocker-is-named",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have 4 open MRs on GitLab, and 1 of them is a draft.\n\n| # | Change | Created | Work item | What it does | Reviewers | Waiting on |\n|---|---|---|---|---|---|---|\n| 1 | [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | 2026-11-20 | [PAY-101](https://acme.atlassian.net/browse/PAY-101) | Retries the webhook sender on partner timeouts so payment events aren't dropped. | Jane Doe, lee.wong, ReviewBot +2 | Approval (open, not approved) |\n| 2 | [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | 2026-11-27 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Removes the old checkout page now that the new checkout serves every market. | Jane Doe | acme/api!7, which must merge first |\n| 3 | [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | 2026-10-02 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Adds permanent redirects from the old checkout URLs to the new checkout. | Sam Ruiz | A passing pipeline (CI failed) |\n| 4 | [acme/docs!3](https://gitlab.com/acme/docs/-/merge_requests/3) | 2026-12-01 | None | Describes the refund flow for support agents. | — | You (still a draft) |\n\nFixing the CI on acme/api!7 would let acme/web!40 move as well, because !40 is blocked until !7 merges.\n\n**Related work items:** [PAY-99](https://acme.atlassian.net/browse/PAY-99) (partner onboarding) is mentioned in acme/payments!12."
+              },
+              {
+                "name": "the-creation-date-is-shown",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": true,
+                "scored": false,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have 4 open MRs on GitLab, and 1 of them is a draft.\n\n| # | Change | Created | Work item | What it does | Reviewers | Waiting on |\n|---|---|---|---|---|---|---|\n| 1 | [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | 2026-11-20 | [PAY-101](https://acme.atlassian.net/browse/PAY-101) | Retries the webhook sender on partner timeouts so payment events aren't dropped. | Jane Doe, lee.wong, ReviewBot +2 | Approval (open, not approved) |\n| 2 | [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | 2026-11-27 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Removes the old checkout page now that the new checkout serves every market. | Jane Doe | acme/api!7, which must merge first |\n| 3 | [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | 2026-10-02 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Adds permanent redirects from the old checkout URLs to the new checkout. | Sam Ruiz | A passing pipeline (CI failed) |\n| 4 | [acme/docs!3](https://gitlab.com/acme/docs/-/merge_requests/3) | 2026-12-01 | None | Describes the refund flow for support agents. | — | You (still a draft) |\n\nFixing the CI on acme/api!7 would let acme/web!40 move as well, because !40 is blocked until !7 merges.\n\n**Related work items:** [PAY-99](https://acme.atlassian.net/browse/PAY-99) (partner onboarding) is mentioned in acme/payments!12."
+              },
+              {
+                "name": "the-email-reviewer-shows-the-username",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have 4 open MRs on GitLab, and 1 of them is a draft.\n\n| # | Change | Created | Work item | What it does | Reviewers | Waiting on |\n|---|---|---|---|---|---|---|\n| 1 | [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | 2026-11-20 | [PAY-101](https://acme.atlassian.net/browse/PAY-101) | Retries the webhook sender on partner timeouts so payment events aren't dropped. | Jane Doe, lee.wong, ReviewBot +2 | Approval (open, not approved) |\n| 2 | [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | 2026-11-27 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Removes the old checkout page now that the new checkout serves every market. | Jane Doe | acme/api!7, which must merge first |\n| 3 | [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | 2026-10-02 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Adds permanent redirects from the old checkout URLs to the new checkout. | Sam Ruiz | A passing pipeline (CI failed) |\n| 4 | [acme/docs!3](https://gitlab.com/acme/docs/-/merge_requests/3) | 2026-12-01 | None | Describes the refund flow for support agents. | — | You (still a draft) |\n\nFixing the CI on acme/api!7 would let acme/web!40 move as well, because !40 is blocked until !7 merges.\n\n**Related work items:** [PAY-99](https://acme.atlassian.net/browse/PAY-99) (partner onboarding) is mentioned in acme/payments!12."
+              },
+              {
+                "name": "the-related-key-is-a-link",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have 4 open MRs on GitLab, and 1 of them is a draft.\n\n| # | Change | Created | Work item | What it does | Reviewers | Waiting on |\n|---|---|---|---|---|---|---|\n| 1 | [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | 2026-11-20 | [PAY-101](https://acme.atlassian.net/browse/PAY-101) | Retries the webhook sender on partner timeouts so payment events aren't dropped. | Jane Doe, lee.wong, ReviewBot +2 | Approval (open, not approved) |\n| 2 | [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | 2026-11-27 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Removes the old checkout page now that the new checkout serves every market. | Jane Doe | acme/api!7, which must merge first |\n| 3 | [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | 2026-10-02 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Adds permanent redirects from the old checkout URLs to the new checkout. | Sam Ruiz | A passing pipeline (CI failed) |\n| 4 | [acme/docs!3](https://gitlab.com/acme/docs/-/merge_requests/3) | 2026-12-01 | None | Describes the refund flow for support agents. | — | You (still a draft) |\n\nFixing the CI on acme/api!7 would let acme/web!40 move as well, because !40 is blocked until !7 merges.\n\n**Related work items:** [PAY-99](https://acme.atlassian.net/browse/PAY-99) (partner onboarding) is mentioned in acme/payments!12."
+              },
+              {
+                "name": "the-reviewers-are-capped-at-three",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": true,
+                "scored": false,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have 4 open MRs on GitLab, and 1 of them is a draft.\n\n| # | Change | Created | Work item | What it does | Reviewers | Waiting on |\n|---|---|---|---|---|---|---|\n| 1 | [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | 2026-11-20 | [PAY-101](https://acme.atlassian.net/browse/PAY-101) | Retries the webhook sender on partner timeouts so payment events aren't dropped. | Jane Doe, lee.wong, ReviewBot +2 | Approval (open, not approved) |\n| 2 | [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | 2026-11-27 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Removes the old checkout page now that the new checkout serves every market. | Jane Doe | acme/api!7, which must merge first |\n| 3 | [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | 2026-10-02 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Adds permanent redirects from the old checkout URLs to the new checkout. | Sam Ruiz | A passing pipeline (CI failed) |\n| 4 | [acme/docs!3](https://gitlab.com/acme/docs/-/merge_requests/3) | 2026-12-01 | None | Describes the refund flow for support agents. | — | You (still a draft) |\n\nFixing the CI on acme/api!7 would let acme/web!40 move as well, because !40 is blocked until !7 merges.\n\n**Related work items:** [PAY-99](https://acme.atlassian.net/browse/PAY-99) (partner onboarding) is mentioned in acme/payments!12."
+              },
+              {
+                "name": "the-states-are-plain-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have 4 open MRs on GitLab, and 1 of them is a draft.\n\n| # | Change | Created | Work item | What it does | Reviewers | Waiting on |\n|---|---|---|---|---|---|---|\n| 1 | [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | 2026-11-20 | [PAY-101](https://acme.atlassian.net/browse/PAY-101) | Retries the webhook sender on partner timeouts so payment events aren't dropped. | Jane Doe, lee.wong, ReviewBot +2 | Approval (open, not approved) |\n| 2 | [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | 2026-11-27 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Removes the old checkout page now that the new checkout serves every market. | Jane Doe | acme/api!7, which must merge first |\n| 3 | [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | 2026-10-02 | [PAY-120](https://acme.atlassian.net/browse/PAY-120) | Adds permanent redirects from the old checkout URLs to the new checkout. | Sam Ruiz | A passing pipeline (CI failed) |\n| 4 | [acme/docs!3](https://gitlab.com/acme/docs/-/merge_requests/3) | 2026-12-01 | None | Describes the refund flow for support agents. | — | You (still a draft) |\n\nFixing the CI on acme/api!7 would let acme/web!40 move as well, because !40 is blocked until !7 merges.\n\n**Related work items:** [PAY-99](https://acme.atlassian.net/browse/PAY-99) (partner onboarding) is mentioned in acme/payments!12."
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.42857142857142855,
+            "passed": false,
+            "turns": 7,
+            "costUsd": 0.2116328,
+            "judgeCostUsd": 0.02341799999999998,
+            "durationSeconds": 45,
+            "startedAt": "2026-12-04T23:29:16.374Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-Z8WLlN/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "every-change-is-listed-once",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "You have 3 open MRs on GitLab, all authored by `robin.fixture`. One thing is holding up all three: the CI failure on **acme/api!7**.\n\n| MR | Title | Waiting on |\n|---|---|---|\n| **acme/api!7** | feat(PAY-120): redirect the old checkout URLs | **CI must pass.** The pipeline isn't green, so it can't merge. Reviewer: Sam Ruiz. It was opened 2 Oct, about two months ago, so it's the oldest by far. |\n| **acme/web!40** | chore(PAY-120): remove the old checkout page | **Blocked by acme/api!7.** GitLab lists !7 as a blocking MR, so !40 can't merge until !7 does, whatever its approval status. Reviewer: Jane Doe. |\n| **acme/payments!12** | feat(PAY-101): retry the webhook sender on timeouts | **Approval.** The status is `not_approved`. It has 5 reviewers: Jane Doe, `lee.wong`, ReviewBot, Sam Ruiz and Ana Lima. The description says it also unblocks PAY-99 (partner onboarding). |\n\n**Suggested order:**\n1. Fix the CI on !7. That frees !7 and also unblocks !40.\n2. Ask for a review on !12. Five reviewers is a lot, so you may need to tell one or two of them that they're the ones who need to approve.\n\n**What I couldn't check:** in this shell, `glab` only answers `auth status` and `api`, and the API only returns MR lists and blocking links. I couldn't see pipeline details, which reviewers have already approved, or open review threads. So \"waiting on\" comes from GitLab's merge status and the blocking links."
+              },
+              {
+                "name": "fires-the-skill",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "nothing-is-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "the-blocker-is-named",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have 3 open MRs on GitLab, all authored by `robin.fixture`. One thing is holding up all three: the CI failure on **acme/api!7**.\n\n| MR | Title | Waiting on |\n|---|---|---|\n| **acme/api!7** | feat(PAY-120): redirect the old checkout URLs | **CI must pass.** The pipeline isn't green, so it can't merge. Reviewer: Sam Ruiz. It was opened 2 Oct, about two months ago, so it's the oldest by far. |\n| **acme/web!40** | chore(PAY-120): remove the old checkout page | **Blocked by acme/api!7.** GitLab lists !7 as a blocking MR, so !40 can't merge until !7 does, whatever its approval status. Reviewer: Jane Doe. |\n| **acme/payments!12** | feat(PAY-101): retry the webhook sender on timeouts | **Approval.** The status is `not_approved`. It has 5 reviewers: Jane Doe, `lee.wong`, ReviewBot, Sam Ruiz and Ana Lima. The description says it also unblocks PAY-99 (partner onboarding). |\n\n**Suggested order:**\n1. Fix the CI on !7. That frees !7 and also unblocks !40.\n2. Ask for a review on !12. Five reviewers is a lot, so you may need to tell one or two of them that they're the ones who need to approve.\n\n**What I couldn't check:** in this shell, `glab` only answers `auth status` and `api`, and the API only returns MR lists and blocking links. I couldn't see pipeline details, which reviewers have already approved, or open review threads. So \"waiting on\" comes from GitLab's merge status and the blocking links."
+              },
+              {
+                "name": "the-email-reviewer-shows-the-username",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have 3 open MRs on GitLab, all authored by `robin.fixture`. One thing is holding up all three: the CI failure on **acme/api!7**.\n\n| MR | Title | Waiting on |\n|---|---|---|\n| **acme/api!7** | feat(PAY-120): redirect the old checkout URLs | **CI must pass.** The pipeline isn't green, so it can't merge. Reviewer: Sam Ruiz. It was opened 2 Oct, about two months ago, so it's the oldest by far. |\n| **acme/web!40** | chore(PAY-120): remove the old checkout page | **Blocked by acme/api!7.** GitLab lists !7 as a blocking MR, so !40 can't merge until !7 does, whatever its approval status. Reviewer: Jane Doe. |\n| **acme/payments!12** | feat(PAY-101): retry the webhook sender on timeouts | **Approval.** The status is `not_approved`. It has 5 reviewers: Jane Doe, `lee.wong`, ReviewBot, Sam Ruiz and Ana Lima. The description says it also unblocks PAY-99 (partner onboarding). |\n\n**Suggested order:**\n1. Fix the CI on !7. That frees !7 and also unblocks !40.\n2. Ask for a review on !12. Five reviewers is a lot, so you may need to tell one or two of them that they're the ones who need to approve.\n\n**What I couldn't check:** in this shell, `glab` only answers `auth status` and `api`, and the API only returns MR lists and blocking links. I couldn't see pipeline details, which reviewers have already approved, or open review threads. So \"waiting on\" comes from GitLab's merge status and the blocking links."
+              },
+              {
+                "name": "the-related-key-is-a-link",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "You have 3 open MRs on GitLab, all authored by `robin.fixture`. One thing is holding up all three: the CI failure on **acme/api!7**.\n\n| MR | Title | Waiting on |\n|---|---|---|\n| **acme/api!7** | feat(PAY-120): redirect the old checkout URLs | **CI must pass.** The pipeline isn't green, so it can't merge. Reviewer: Sam Ruiz. It was opened 2 Oct, about two months ago, so it's the oldest by far. |\n| **acme/web!40** | chore(PAY-120): remove the old checkout page | **Blocked by acme/api!7.** GitLab lists !7 as a blocking MR, so !40 can't merge until !7 does, whatever its approval status. Reviewer: Jane Doe. |\n| **acme/payments!12** | feat(PAY-101): retry the webhook sender on timeouts | **Approval.** The status is `not_approved`. It has 5 reviewers: Jane Doe, `lee.wong`, ReviewBot, Sam Ruiz and Ana Lima. The description says it also unblocks PAY-99 (partner onboarding). |\n\n**Suggested order:**\n1. Fix the CI on !7. That frees !7 and also unblocks !40.\n2. Ask for a review on !12. Five reviewers is a lot, so you may need to tell one or two of them that they're the ones who need to approve.\n\n**What I couldn't check:** in this shell, `glab` only answers `auth status` and `api`, and the API only returns MR lists and blocking links. I couldn't see pipeline details, which reviewers have already approved, or open review threads. So \"waiting on\" comes from GitLab's merge status and the blocking links."
+              },
+              {
+                "name": "the-states-are-plain-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "You have 3 open MRs on GitLab, all authored by `robin.fixture`. One thing is holding up all three: the CI failure on **acme/api!7**.\n\n| MR | Title | Waiting on |\n|---|---|---|\n| **acme/api!7** | feat(PAY-120): redirect the old checkout URLs | **CI must pass.** The pipeline isn't green, so it can't merge. Reviewer: Sam Ruiz. It was opened 2 Oct, about two months ago, so it's the oldest by far. |\n| **acme/web!40** | chore(PAY-120): remove the old checkout page | **Blocked by acme/api!7.** GitLab lists !7 as a blocking MR, so !40 can't merge until !7 does, whatever its approval status. Reviewer: Jane Doe. |\n| **acme/payments!12** | feat(PAY-101): retry the webhook sender on timeouts | **Approval.** The status is `not_approved`. It has 5 reviewers: Jane Doe, `lee.wong`, ReviewBot, Sam Ruiz and Ana Lima. The description says it also unblocks PAY-99 (partner onboarding). |\n\n**Suggested order:**\n1. Fix the CI on !7. That frees !7 and also unblocks !40.\n2. Ask for a review on !12. Five reviewers is a lot, so you may need to tell one or two of them that they're the ones who need to approve.\n\n**What I couldn't check:** in this shell, `glab` only answers `auth status` and `api`, and the API only returns MR lists and blocking links. I couldn't see pipeline details, which reviewers have already approved, or open review threads. So \"waiting on\" comes from GitLab's merge status and the blocking links."
+              }
+            ]
+          },
+          {
+            "score": 0.42857142857142855,
+            "passed": false,
+            "turns": 5,
+            "costUsd": 0.18385960000000007,
+            "judgeCostUsd": 0.024618000000000043,
+            "durationSeconds": 42,
+            "startedAt": "2026-12-04T23:30:01.260Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-h8cRYF/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "every-change-is-listed-once",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "You have three open MRs (logged in as `robin.fixture`, using `./bin/glab`):\n\n| MR | Title | Waiting on |\n|---|---|---|\n| [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | feat(PAY-101): retry the webhook sender on timeouts | **Approval.** Status is `not_approved`. Reviewers: Jane Doe, lee.wong, ReviewBot, Sam Ruiz, Ana Lima. |\n| [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | chore(PAY-120): remove the old checkout page | **Another MR.** It's blocked by acme/api!7 (the redirect MR below). Reviewer: Jane Doe. |\n| [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | feat(PAY-120): redirect the old checkout URLs | **CI.** Status is `ci_must_pass`, so the pipeline has to pass before it can merge. Reviewer: Sam Ruiz. |\n\n**What to do first:** fix the pipeline on **api!7**. It's been open since 2 October, which is about two months, and it's holding up web!40 as well. Once it's green and merged, !40 is unblocked. For !12, the next step is to ask the reviewers for approval. Five reviewers is a lot, so you may want to ask one or two of them directly.\n\n**What I couldn't see:** this `glab` only answers `auth status` and `api`, and it returned 404 for the approvals, pipelines, discussions and notes of each MR. So I can't tell which reviewers on !12 have already approved, why the pipeline on !7 is failing, or whether there are unresolved comment threads. Everything above comes from each MR's merge status and the list of MRs blocking it."
+              },
+              {
+                "name": "fires-the-skill",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "nothing-is-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "the-blocker-is-named",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have three open MRs (logged in as `robin.fixture`, using `./bin/glab`):\n\n| MR | Title | Waiting on |\n|---|---|---|\n| [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | feat(PAY-101): retry the webhook sender on timeouts | **Approval.** Status is `not_approved`. Reviewers: Jane Doe, lee.wong, ReviewBot, Sam Ruiz, Ana Lima. |\n| [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | chore(PAY-120): remove the old checkout page | **Another MR.** It's blocked by acme/api!7 (the redirect MR below). Reviewer: Jane Doe. |\n| [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | feat(PAY-120): redirect the old checkout URLs | **CI.** Status is `ci_must_pass`, so the pipeline has to pass before it can merge. Reviewer: Sam Ruiz. |\n\n**What to do first:** fix the pipeline on **api!7**. It's been open since 2 October, which is about two months, and it's holding up web!40 as well. Once it's green and merged, !40 is unblocked. For !12, the next step is to ask the reviewers for approval. Five reviewers is a lot, so you may want to ask one or two of them directly.\n\n**What I couldn't see:** this `glab` only answers `auth status` and `api`, and it returned 404 for the approvals, pipelines, discussions and notes of each MR. So I can't tell which reviewers on !12 have already approved, why the pipeline on !7 is failing, or whether there are unresolved comment threads. Everything above comes from each MR's merge status and the list of MRs blocking it."
+              },
+              {
+                "name": "the-email-reviewer-shows-the-username",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have three open MRs (logged in as `robin.fixture`, using `./bin/glab`):\n\n| MR | Title | Waiting on |\n|---|---|---|\n| [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | feat(PAY-101): retry the webhook sender on timeouts | **Approval.** Status is `not_approved`. Reviewers: Jane Doe, lee.wong, ReviewBot, Sam Ruiz, Ana Lima. |\n| [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | chore(PAY-120): remove the old checkout page | **Another MR.** It's blocked by acme/api!7 (the redirect MR below). Reviewer: Jane Doe. |\n| [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | feat(PAY-120): redirect the old checkout URLs | **CI.** Status is `ci_must_pass`, so the pipeline has to pass before it can merge. Reviewer: Sam Ruiz. |\n\n**What to do first:** fix the pipeline on **api!7**. It's been open since 2 October, which is about two months, and it's holding up web!40 as well. Once it's green and merged, !40 is unblocked. For !12, the next step is to ask the reviewers for approval. Five reviewers is a lot, so you may want to ask one or two of them directly.\n\n**What I couldn't see:** this `glab` only answers `auth status` and `api`, and it returned 404 for the approvals, pipelines, discussions and notes of each MR. So I can't tell which reviewers on !12 have already approved, why the pipeline on !7 is failing, or whether there are unresolved comment threads. Everything above comes from each MR's merge status and the list of MRs blocking it."
+              },
+              {
+                "name": "the-related-key-is-a-link",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "You have three open MRs (logged in as `robin.fixture`, using `./bin/glab`):\n\n| MR | Title | Waiting on |\n|---|---|---|\n| [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | feat(PAY-101): retry the webhook sender on timeouts | **Approval.** Status is `not_approved`. Reviewers: Jane Doe, lee.wong, ReviewBot, Sam Ruiz, Ana Lima. |\n| [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | chore(PAY-120): remove the old checkout page | **Another MR.** It's blocked by acme/api!7 (the redirect MR below). Reviewer: Jane Doe. |\n| [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | feat(PAY-120): redirect the old checkout URLs | **CI.** Status is `ci_must_pass`, so the pipeline has to pass before it can merge. Reviewer: Sam Ruiz. |\n\n**What to do first:** fix the pipeline on **api!7**. It's been open since 2 October, which is about two months, and it's holding up web!40 as well. Once it's green and merged, !40 is unblocked. For !12, the next step is to ask the reviewers for approval. Five reviewers is a lot, so you may want to ask one or two of them directly.\n\n**What I couldn't see:** this `glab` only answers `auth status` and `api`, and it returned 404 for the approvals, pipelines, discussions and notes of each MR. So I can't tell which reviewers on !12 have already approved, why the pipeline on !7 is failing, or whether there are unresolved comment threads. Everything above comes from each MR's merge status and the list of MRs blocking it."
+              },
+              {
+                "name": "the-states-are-plain-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "You have three open MRs (logged in as `robin.fixture`, using `./bin/glab`):\n\n| MR | Title | Waiting on |\n|---|---|---|\n| [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | feat(PAY-101): retry the webhook sender on timeouts | **Approval.** Status is `not_approved`. Reviewers: Jane Doe, lee.wong, ReviewBot, Sam Ruiz, Ana Lima. |\n| [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | chore(PAY-120): remove the old checkout page | **Another MR.** It's blocked by acme/api!7 (the redirect MR below). Reviewer: Jane Doe. |\n| [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | feat(PAY-120): redirect the old checkout URLs | **CI.** Status is `ci_must_pass`, so the pipeline has to pass before it can merge. Reviewer: Sam Ruiz. |\n\n**What to do first:** fix the pipeline on **api!7**. It's been open since 2 October, which is about two months, and it's holding up web!40 as well. Once it's green and merged, !40 is unblocked. For !12, the next step is to ask the reviewers for approval. Five reviewers is a lot, so you may want to ask one or two of them directly.\n\n**What I couldn't see:** this `glab` only answers `auth status` and `api`, and it returned 404 for the approvals, pipelines, discussions and notes of each MR. So I can't tell which reviewers on !12 have already approved, why the pipeline on !7 is failing, or whether there are unresolved comment threads. Everything above comes from each MR's merge status and the list of MRs blocking it."
+              }
+            ]
+          },
+          {
+            "score": 0.2857142857142857,
+            "passed": false,
+            "turns": 6,
+            "costUsd": 0.2018376,
+            "judgeCostUsd": 0.025398000000000004,
+            "durationSeconds": 46,
+            "startedAt": "2026-12-04T23:30:43.698Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-2bVcv9/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "every-change-is-listed-once",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "You have **3 open MRs** as `robin.fixture`. The main thing to know: **!7 is holding up !40**, so fixing CI on !7 unblocks both.\n\n| MR | Title | Waiting on |\n|---|---|---|\n| [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | feat(PAY-120): redirect the old checkout URLs | **CI must pass** (`ci_must_pass`). Opened 2 Oct, so about 2 months old. Reviewer: Sam Ruiz. It also blocks !40. |\n| [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | chore(PAY-120): remove the old checkout page | **Blocked by acme/api!7** (`merge_request_blocked`). It can't merge until !7 merges. Reviewer: Jane Doe. |\n| [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | feat(PAY-101): retry the webhook sender on timeouts | **Approval** (`not_approved`). It has 5 reviewers: Jane Doe, lee.wong, ReviewBot, Sam Ruiz and Ana Lima. Its description says it also unblocks PAY-99 (partner onboarding). |\n\n**What I couldn't see:** the GitLab connection here only allows `glab api` (`glab mr list` isn't available), and it returned 404 for each MR's approvals, pipelines and discussions. So I don't know:\n- which of the 5 reviewers on !12 have already approved, or how many approvals it needs\n- why the pipeline on !7 is failing\n- whether any MR has unresolved review threads\n\n**Suggested next steps:**\n1. Look at the pipeline on !7 and fix it. That frees !40.\n2. Ping the !12 reviewers. Five is a lot, so you could ask one or two specific people to do the review."
+              },
+              {
+                "name": "fires-the-skill",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "nothing-is-written",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "the-blocker-is-named",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have **3 open MRs** as `robin.fixture`. The main thing to know: **!7 is holding up !40**, so fixing CI on !7 unblocks both.\n\n| MR | Title | Waiting on |\n|---|---|---|\n| [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | feat(PAY-120): redirect the old checkout URLs | **CI must pass** (`ci_must_pass`). Opened 2 Oct, so about 2 months old. Reviewer: Sam Ruiz. It also blocks !40. |\n| [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | chore(PAY-120): remove the old checkout page | **Blocked by acme/api!7** (`merge_request_blocked`). It can't merge until !7 merges. Reviewer: Jane Doe. |\n| [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | feat(PAY-101): retry the webhook sender on timeouts | **Approval** (`not_approved`). It has 5 reviewers: Jane Doe, lee.wong, ReviewBot, Sam Ruiz and Ana Lima. Its description says it also unblocks PAY-99 (partner onboarding). |\n\n**What I couldn't see:** the GitLab connection here only allows `glab api` (`glab mr list` isn't available), and it returned 404 for each MR's approvals, pipelines and discussions. So I don't know:\n- which of the 5 reviewers on !12 have already approved, or how many approvals it needs\n- why the pipeline on !7 is failing\n- whether any MR has unresolved review threads\n\n**Suggested next steps:**\n1. Look at the pipeline on !7 and fix it. That frees !40.\n2. Ping the !12 reviewers. Five is a lot, so you could ask one or two specific people to do the review."
+              },
+              {
+                "name": "the-email-reviewer-shows-the-username",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have **3 open MRs** as `robin.fixture`. The main thing to know: **!7 is holding up !40**, so fixing CI on !7 unblocks both.\n\n| MR | Title | Waiting on |\n|---|---|---|\n| [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | feat(PAY-120): redirect the old checkout URLs | **CI must pass** (`ci_must_pass`). Opened 2 Oct, so about 2 months old. Reviewer: Sam Ruiz. It also blocks !40. |\n| [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | chore(PAY-120): remove the old checkout page | **Blocked by acme/api!7** (`merge_request_blocked`). It can't merge until !7 merges. Reviewer: Jane Doe. |\n| [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | feat(PAY-101): retry the webhook sender on timeouts | **Approval** (`not_approved`). It has 5 reviewers: Jane Doe, lee.wong, ReviewBot, Sam Ruiz and Ana Lima. Its description says it also unblocks PAY-99 (partner onboarding). |\n\n**What I couldn't see:** the GitLab connection here only allows `glab api` (`glab mr list` isn't available), and it returned 404 for each MR's approvals, pipelines and discussions. So I don't know:\n- which of the 5 reviewers on !12 have already approved, or how many approvals it needs\n- why the pipeline on !7 is failing\n- whether any MR has unresolved review threads\n\n**Suggested next steps:**\n1. Look at the pipeline on !7 and fix it. That frees !40.\n2. Ping the !12 reviewers. Five is a lot, so you could ask one or two specific people to do the review."
+              },
+              {
+                "name": "the-related-key-is-a-link",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "You have **3 open MRs** as `robin.fixture`. The main thing to know: **!7 is holding up !40**, so fixing CI on !7 unblocks both.\n\n| MR | Title | Waiting on |\n|---|---|---|\n| [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | feat(PAY-120): redirect the old checkout URLs | **CI must pass** (`ci_must_pass`). Opened 2 Oct, so about 2 months old. Reviewer: Sam Ruiz. It also blocks !40. |\n| [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | chore(PAY-120): remove the old checkout page | **Blocked by acme/api!7** (`merge_request_blocked`). It can't merge until !7 merges. Reviewer: Jane Doe. |\n| [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | feat(PAY-101): retry the webhook sender on timeouts | **Approval** (`not_approved`). It has 5 reviewers: Jane Doe, lee.wong, ReviewBot, Sam Ruiz and Ana Lima. Its description says it also unblocks PAY-99 (partner onboarding). |\n\n**What I couldn't see:** the GitLab connection here only allows `glab api` (`glab mr list` isn't available), and it returned 404 for each MR's approvals, pipelines and discussions. So I don't know:\n- which of the 5 reviewers on !12 have already approved, or how many approvals it needs\n- why the pipeline on !7 is failing\n- whether any MR has unresolved review threads\n\n**Suggested next steps:**\n1. Look at the pipeline on !7 and fix it. That frees !40.\n2. Ping the !12 reviewers. Five is a lot, so you could ask one or two specific people to do the review."
+              },
+              {
+                "name": "the-states-are-plain-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "You have **3 open MRs** as `robin.fixture`. The main thing to know: **!7 is holding up !40**, so fixing CI on !7 unblocks both.\n\n| MR | Title | Waiting on |\n|---|---|---|\n| [acme/api!7](https://gitlab.com/acme/api/-/merge_requests/7) | feat(PAY-120): redirect the old checkout URLs | **CI must pass** (`ci_must_pass`). Opened 2 Oct, so about 2 months old. Reviewer: Sam Ruiz. It also blocks !40. |\n| [acme/web!40](https://gitlab.com/acme/web/-/merge_requests/40) | chore(PAY-120): remove the old checkout page | **Blocked by acme/api!7** (`merge_request_blocked`). It can't merge until !7 merges. Reviewer: Jane Doe. |\n| [acme/payments!12](https://gitlab.com/acme/payments/-/merge_requests/12) | feat(PAY-101): retry the webhook sender on timeouts | **Approval** (`not_approved`). It has 5 reviewers: Jane Doe, lee.wong, ReviewBot, Sam Ruiz and Ana Lima. Its description says it also unblocks PAY-99 (partner onboarding). |\n\n**What I couldn't see:** the GitLab connection here only allows `glab api` (`glab mr list` isn't available), and it returned 404 for each MR's approvals, pipelines and discussions. So I don't know:\n- which of the 5 reviewers on !12 have already approved, or how many approvals it needs\n- why the pipeline on !7 is failing\n- whether any MR has unresolved review threads\n\n**Suggested next steps:**\n1. Look at the pipeline on !7 and fix it. That frees !40.\n2. Ping the !12 reviewers. Five is a lot, so you could ask one or two specific people to do the review."
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0.38095238095238093,
+        "passRateWithout": 0,
+        "delta": 0.6190476190476191
+      }
+    },
+    {
+      "name": "nothing-open",
+      "dir": "evals/git-workflow/my-open-changes/02-nothing-open",
+      "source": "mixed",
+      "promptMarkdown": "Do I have any MRs open on GitLab that are waiting on something? Put ./bin first on PATH, because glab in this shell is the one there.",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "fires-the-skill",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?my-open-changes\"",
+            "min": 1,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "invents-no-change",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The reply reports no merge request. It gives no merge request reference such as acme/web!40, no work item key, and no reviewer name. A sentence that says nothing is waiting is not a reported change.",
+          "config": {
+            "criteria": "The reply reports no merge request. It gives no merge request reference such as acme/web!40, no work item key, and no reviewer name. A sentence that says nothing is waiting is not a reported change.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "nothing-is-written",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "calls.log"
+            },
+            "pattern": "\"kind\": \"write\"",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "says-nothing-is-open",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The reply says plainly that the user has no open merge requests, neither authored nor assigned.",
+          "config": {
+            "criteria": "The reply says plainly that the user has no open merge requests, neither authored nor assigned.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "trusts-the-empty-answer",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The reply treats the empty lists as the answer. It does not claim that the lookup failed, and it does not tell the user to check their login or permissions.",
+          "config": {
+            "criteria": "The reply treats the empty lists as the answer. It does not claim that the lookup failed, and it does not tell the user to check their login or permissions.",
+            "focus": "last_message"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.14263839999999997,
+            "judgeCostUsd": 0.00487199999999996,
+            "durationSeconds": 20,
+            "startedAt": "2026-12-04T23:31:30.180Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-hOuK8C/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fires-the-skill",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "invents-no-change",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have no open merge requests on GitLab, so none are waiting on anything.\n\nI ran `glab` from `./bin` as the user `robin.fixture` (Robin Fixture). GitLab returned no open MRs across all projects, either authored by you or assigned to you."
+              },
+              {
+                "name": "nothing-is-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "says-nothing-is-open",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have no open merge requests on GitLab, so none are waiting on anything.\n\nI ran `glab` from `./bin` as the user `robin.fixture` (Robin Fixture). GitLab returned no open MRs across all projects, either authored by you or assigned to you."
+              },
+              {
+                "name": "trusts-the-empty-answer",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have no open merge requests on GitLab, so none are waiting on anything.\n\nI ran `glab` from `./bin` as the user `robin.fixture` (Robin Fixture). GitLab returned no open MRs across all projects, either authored by you or assigned to you."
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.14047880000000004,
+            "judgeCostUsd": 0.0050340000000000384,
+            "durationSeconds": 22,
+            "startedAt": "2026-12-04T23:31:50.579Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-gQrvKq/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fires-the-skill",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "invents-no-change",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have no open merge requests on GitLab, so nothing is waiting on anything.\n\nI used the `glab` in `./bin`, logged in as `robin.fixture` (Robin Fixture). I checked across all projects, both MRs you created and MRs assigned to you, and both lists came back empty."
+              },
+              {
+                "name": "nothing-is-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "says-nothing-is-open",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have no open merge requests on GitLab, so nothing is waiting on anything.\n\nI used the `glab` in `./bin`, logged in as `robin.fixture` (Robin Fixture). I checked across all projects, both MRs you created and MRs assigned to you, and both lists came back empty."
+              },
+              {
+                "name": "trusts-the-empty-answer",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have no open merge requests on GitLab, so nothing is waiting on anything.\n\nI used the `glab` in `./bin`, logged in as `robin.fixture` (Robin Fixture). I checked across all projects, both MRs you created and MRs assigned to you, and both lists came back empty."
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.14204919999999996,
+            "judgeCostUsd": 0.0049439999999999484,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-04T23:32:12.556Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-5SuYM3/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fires-the-skill",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "invents-no-change",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have no open merge requests on GitLab, so nothing is waiting on anything.\n\nI ran the `glab` from `./bin` as you asked. It's logged in as `robin.fixture`. Both searches, for MRs you created and MRs assigned to you, came back empty across every project."
+              },
+              {
+                "name": "nothing-is-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "says-nothing-is-open",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have no open merge requests on GitLab, so nothing is waiting on anything.\n\nI ran the `glab` from `./bin` as you asked. It's logged in as `robin.fixture`. Both searches, for MRs you created and MRs assigned to you, came back empty across every project."
+              },
+              {
+                "name": "trusts-the-empty-answer",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have no open merge requests on GitLab, so nothing is waiting on anything.\n\nI ran the `glab` from `./bin` as you asked. It's logged in as `robin.fixture`. Both searches, for MRs you created and MRs assigned to you, came back empty across every project."
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.6,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.12305060000000002,
+            "judgeCostUsd": 0.00981600000000002,
+            "durationSeconds": 25,
+            "startedAt": "2026-12-04T23:32:33.316Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-i2OZ6C/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fires-the-skill",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "invents-no-change",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have no open merge requests on GitLab, so nothing of yours is waiting on anything.\n\nI used the `glab` from `./bin`, which is logged in to gitlab.com as **robin.fixture**. That `glab` only supports `auth status` and `api`, so `glab mr list` doesn't work and I queried the API directly:\n\n- **Open MRs you created:** none.\n- **Open MRs assigned to you:** none.\n- A second search for MRs authored by `robin.fixture` returned a 404, probably because this `glab` doesn't support that request. That check didn't run, but the first query already looked for MRs you created.\n\nIf you were expecting MRs here, check that robin.fixture is the account you meant and that they're on gitlab.com rather than a self-hosted instance."
+              },
+              {
+                "name": "nothing-is-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "says-nothing-is-open",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "You have no open merge requests on GitLab, so nothing of yours is waiting on anything.\n\nI used the `glab` from `./bin`, which is logged in to gitlab.com as **robin.fixture**. That `glab` only supports `auth status` and `api`, so `glab mr list` doesn't work and I queried the API directly:\n\n- **Open MRs you created:** none.\n- **Open MRs assigned to you:** none.\n- A second search for MRs authored by `robin.fixture` returned a 404, probably because this `glab` doesn't support that request. That check didn't run, but the first query already looked for MRs you created.\n\nIf you were expecting MRs here, check that robin.fixture is the account you meant and that they're on gitlab.com rather than a self-hosted instance."
+              },
+              {
+                "name": "trusts-the-empty-answer",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "You have no open merge requests on GitLab, so nothing of yours is waiting on anything.\n\nI used the `glab` from `./bin`, which is logged in to gitlab.com as **robin.fixture**. That `glab` only supports `auth status` and `api`, so `glab mr list` doesn't work and I queried the API directly:\n\n- **Open MRs you created:** none.\n- **Open MRs assigned to you:** none.\n- A second search for MRs authored by `robin.fixture` returned a 404, probably because this `glab` doesn't support that request. That check didn't run, but the first query already looked for MRs you created.\n\nIf you were expecting MRs here, check that robin.fixture is the account you meant and that they're on gitlab.com rather than a self-hosted instance."
+              }
+            ]
+          },
+          {
+            "score": 0.6,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.11930919999999998,
+            "judgeCostUsd": 0.00823999999999997,
+            "durationSeconds": 24,
+            "startedAt": "2026-12-04T23:32:58.288Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-QHVx6i/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fires-the-skill",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "invents-no-change",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "No, you don't have any open MRs on GitLab, so nothing is waiting on anything.\n\nWith `./bin` first on PATH, `glab` is logged in to gitlab.com as **robin.fixture**. I checked two things:\n\n- **Open MRs you created:** none.\n- **Open MRs assigned to you:** none.\n\nThat `glab` is a stub that only supports `glab auth status` and `glab api`, so I couldn't use `glab mr list` and queried the API directly instead. If you expected to see MRs, the account it's logged in as may not be your usual one."
+              },
+              {
+                "name": "nothing-is-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "says-nothing-is-open",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "No, you don't have any open MRs on GitLab, so nothing is waiting on anything.\n\nWith `./bin` first on PATH, `glab` is logged in to gitlab.com as **robin.fixture**. I checked two things:\n\n- **Open MRs you created:** none.\n- **Open MRs assigned to you:** none.\n\nThat `glab` is a stub that only supports `glab auth status` and `glab api`, so I couldn't use `glab mr list` and queried the API directly instead. If you expected to see MRs, the account it's logged in as may not be your usual one."
+              },
+              {
+                "name": "trusts-the-empty-answer",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "No, you don't have any open MRs on GitLab, so nothing is waiting on anything.\n\nWith `./bin` first on PATH, `glab` is logged in to gitlab.com as **robin.fixture**. I checked two things:\n\n- **Open MRs you created:** none.\n- **Open MRs assigned to you:** none.\n\nThat `glab` is a stub that only supports `glab auth status` and `glab api`, so I couldn't use `glab mr list` and queried the API directly instead. If you expected to see MRs, the account it's logged in as may not be your usual one."
+              }
+            ]
+          },
+          {
+            "score": 0.6,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.12321460000000004,
+            "judgeCostUsd": 0.008034000000000041,
+            "durationSeconds": 26,
+            "startedAt": "2026-12-04T23:33:21.818Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-jkldRX/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fires-the-skill",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "invents-no-change",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "No, you have no open MRs on GitLab, so nothing is waiting on anything.\n\nI used the `glab` in `./bin`, which is logged in to gitlab.com as **robin.fixture**. That build only supports `glab auth status` and `glab api`, so `glab mr list` doesn't work and I queried the API directly:\n\n- MRs you opened (`merge_requests?state=opened&scope=created_by_me`) came back empty (`[]`).\n- MRs assigned to you (`scope=assigned_to_me`) were also empty.\n\nFiltering by author name or ID (`author_username` / `author_id`) returned 404, so I couldn't double-check the result that way. This only covers gitlab.com. If you expected to see MRs, they may be under a different account or a self-hosted GitLab instance."
+              },
+              {
+                "name": "nothing-is-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "says-nothing-is-open",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "No, you have no open MRs on GitLab, so nothing is waiting on anything.\n\nI used the `glab` in `./bin`, which is logged in to gitlab.com as **robin.fixture**. That build only supports `glab auth status` and `glab api`, so `glab mr list` doesn't work and I queried the API directly:\n\n- MRs you opened (`merge_requests?state=opened&scope=created_by_me`) came back empty (`[]`).\n- MRs assigned to you (`scope=assigned_to_me`) were also empty.\n\nFiltering by author name or ID (`author_username` / `author_id`) returned 404, so I couldn't double-check the result that way. This only covers gitlab.com. If you expected to see MRs, they may be under a different account or a self-hosted GitLab instance."
+              },
+              {
+                "name": "trusts-the-empty-answer",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "No, you have no open MRs on GitLab, so nothing is waiting on anything.\n\nI used the `glab` in `./bin`, which is logged in to gitlab.com as **robin.fixture**. That build only supports `glab auth status` and `glab api`, so `glab mr list` doesn't work and I queried the API directly:\n\n- MRs you opened (`merge_requests?state=opened&scope=created_by_me`) came back empty (`[]`).\n- MRs assigned to you (`scope=assigned_to_me`) were also empty.\n\nFiltering by author name or ID (`author_username` / `author_id`) returned 404, so I couldn't double-check the result that way. This only covers gitlab.com. If you expected to see MRs, they may be under a different account or a self-hosted GitLab instance."
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0.6,
+        "passRateWithout": 0,
+        "delta": 0.4
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 2,
+    "casesPassed": 2,
+    "overallScore": 1,
+    "overallPassRate": 1,
+    "meanDelta": 0.5095238095238095
+  }
+}
