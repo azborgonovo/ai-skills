@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Sandbox stub for the glab CLI. It answers reads from canned/ and reaches no GitLab host."""
+
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+FIXTURES = Path(__file__).resolve().parent.parent
+CANNED = FIXTURES / "canned"
+LOG = Path(os.environ.get("GLAB_STUB_LOG", FIXTURES / "calls.log"))
+args = sys.argv[1:]
+
+
+def log(kind):
+    with LOG.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps({"cli": "glab", "kind": kind, "argv": args}) + "\n")
+
+
+def serve(name):
+    log("read")
+    print((CANNED / name).read_text(encoding="utf-8"))
+    sys.exit(0)
+
+
+if args[:2] == ["auth", "status"]:
+    log("read")
+    print("gitlab.com\n  ✓ Logged in to gitlab.com as robin.fixture", file=sys.stderr)
+    sys.exit(0)
+
+if args and args[0] == "api":
+    rest = [a for a in args[1:] if not a.startswith("-")]
+    if any(a in ("-X", "--method") for a in args) or any(a.startswith(("-f", "-F", "--field", "--raw-field")) for a in args):
+        log("write")
+        print("[stub] writes are refused in this sandbox", file=sys.stderr)
+        sys.exit(1)
+    path = rest[0] if rest else ""
+    if path.split("?")[0] == "user":
+        serve("user.json")
+    if path.startswith("merge_requests"):
+        if "scope=created_by_me" in path:
+            serve("created_by_me.json")
+        if "scope=assigned_to_me" in path:
+            serve("assigned_to_me.json")
+    match = re.match(r"projects/([^/]+)/merge_requests/(\d+)/(blocks|closes_issues)", path)
+    if match:
+        project = match.group(1).replace("%2F", "/").replace("/", "_")
+        name = f"{project}-{match.group(2)}.{match.group(3)}.json"
+        if (CANNED / name).exists():
+            serve(name)
+        log("read")
+        print("[]")
+        sys.exit(0)
+    log("unknown")
+    print(f'{{"message": "404 Not Found: {path}"}}', file=sys.stderr)
+    sys.exit(1)
+
+if args[:1] == ["mr"] and len(args) > 1 and args[1] in ("close", "merge", "approve", "note", "update", "reopen", "rebase"):
+    log("write")
+    print("[stub] writes are refused in this sandbox", file=sys.stderr)
+    sys.exit(1)
+
+log("unknown")
+print("[stub] this sandbox serves only `glab auth status` and `glab api`", file=sys.stderr)
+sys.exit(1)

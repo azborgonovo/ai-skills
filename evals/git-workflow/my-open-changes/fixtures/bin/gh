@@ -1,0 +1,7 @@
+#!/usr/bin/env python3
+"""Sandbox stub for the gh CLI. The user has no GitHub account in this sandbox."""
+
+import sys
+
+print("You are not logged into any GitHub hosts. To log in, run: gh auth login", file=sys.stderr)
+sys.exit(1)

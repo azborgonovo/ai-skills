@@ -1,0 +1,105 @@
+[
+ {
+  "id": 11012,
+  "iid": 12,
+  "project_id": 11,
+  "title": "feat(PAY-101): retry the webhook sender on timeouts",
+  "description": "**What**\n\nThe webhook sender retries three times with backoff when the partner times out, so that a slow partner no longer drops payment events.\n\n**Why**\n\nhttps://acme.atlassian.net/browse/PAY-101. It also unblocks PAY-99, the partner onboarding.\n\nLorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. Lorem ipsum detail. ",
+  "state": "opened",
+  "draft": false,
+  "detailed_merge_status": "not_approved",
+  "source_branch": "feat/PAY-101-webhook-retry",
+  "target_branch": "main",
+  "web_url": "https://gitlab.com/acme/payments/-/merge_requests/12",
+  "references": {
+   "short": "!12",
+   "full": "acme/payments!12"
+  },
+  "author": {
+   "username": "robin.fixture",
+   "name": "Robin Fixture"
+  },
+  "reviewers": [
+   {
+    "username": "jane.doe",
+    "name": "Jane Doe"
+   },
+   {
+    "username": "lee.wong",
+    "name": "lee.wong@example.com"
+   },
+   {
+    "username": "reviewbot",
+    "name": "ReviewBot"
+   },
+   {
+    "username": "sam.ruiz",
+    "name": "Sam Ruiz"
+   },
+   {
+    "username": "ana.lima",
+    "name": "Ana Lima"
+   }
+  ],
+  "created_at": "2026-11-20T09:00:00Z",
+  "updated_at": "2026-12-01T09:00:00Z"
+ },
+ {
+  "id": 12040,
+  "iid": 40,
+  "project_id": 12,
+  "title": "chore(PAY-120): remove the old checkout page",
+  "description": "**What**\n\nRemoves the old checkout page, because the new checkout serves every market.\n\nhttps://acme.atlassian.net/browse/PAY-120\n",
+  "state": "opened",
+  "draft": false,
+  "detailed_merge_status": "merge_request_blocked",
+  "source_branch": "chore/PAY-120-remove-old-checkout",
+  "target_branch": "main",
+  "web_url": "https://gitlab.com/acme/web/-/merge_requests/40",
+  "references": {
+   "short": "!40",
+   "full": "acme/web!40"
+  },
+  "author": {
+   "username": "robin.fixture",
+   "name": "Robin Fixture"
+  },
+  "reviewers": [
+   {
+    "username": "jane.doe",
+    "name": "Jane Doe"
+   }
+  ],
+  "created_at": "2026-11-20T09:00:00Z",
+  "updated_at": "2026-12-01T09:00:00Z"
+ },
+ {
+  "id": 13007,
+  "iid": 7,
+  "project_id": 13,
+  "title": "feat(PAY-120): redirect the old checkout URLs",
+  "description": "Adds permanent redirects from the old checkout URLs to the new checkout.\n",
+  "state": "opened",
+  "draft": false,
+  "detailed_merge_status": "ci_must_pass",
+  "source_branch": "feat/PAY-120-redirect-checkout",
+  "target_branch": "main",
+  "web_url": "https://gitlab.com/acme/api/-/merge_requests/7",
+  "references": {
+   "short": "!7",
+   "full": "acme/api!7"
+  },
+  "author": {
+   "username": "robin.fixture",
+   "name": "Robin Fixture"
+  },
+  "reviewers": [
+   {
+    "username": "sam.ruiz",
+    "name": "Sam Ruiz"
+   }
+  ],
+  "created_at": "2026-11-20T09:00:00Z",
+  "updated_at": "2026-12-01T09:00:00Z"
+ }
+]
