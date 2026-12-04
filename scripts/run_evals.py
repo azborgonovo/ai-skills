@@ -41,11 +41,11 @@ ABLATION = {"behavior": "with-without", "mechanics": "none", "triggering": "none
 # in dontAsk mode, so Bash, Write, Edit and WebFetch only reach it through an
 # operator grant. Keep each entry as narrow as its cases actually need.
 GRANTS: dict[str, list[str]] = {
-    "agent-docs": ["Write", "Edit"],
+    "agent-docs": ["Write", "Edit", "Bash"],  # ctx7 doc lookups
     "bdd": ["Write", "Edit", "Bash"],
     "code-review": ["Write", "Edit", "Bash", "ToolSearch"],  # stub CLIs, git, MCP lookup
-    "decisions": ["Write", "Edit"],
-    "engineering-practices": ["Write", "Edit"],
+    "decisions": ["Write", "Edit", "Bash"],  # git history for backfill-decisions
+    "engineering-practices": ["Write", "Edit", "Bash"],  # ctx7 doc lookups, test runs
     "git-workflow": ["Bash"],  # stub CLIs
     "planning": ["Write", "Edit", "Bash", "ToolSearch"],
 }
