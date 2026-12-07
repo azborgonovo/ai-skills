@@ -126,11 +126,52 @@ exactly as much as one that reads the file correctly.
 **Twenty-five scaffolds copied the same fixture twice**, and four graders bundled five or six
 requirements into one bit, which threw away the partial credit that shows a run getting closer.
 
+## What the Bash grant re-measurement found
+
+**Cases that listed Bash never received it.** The child runs in dontAsk mode, so a tool in a
+case's `allowed_tools` reaches it only through `--allow-tools`. Until `scripts/run_evals.py`
+granted Bash to agent-docs, decisions, engineering-practices and git-workflow, those runs had no
+shell. backfill-decisions could not read git history, and review-skill and standard-first could
+not run their doc lookups. Every committed score for those plugins was therefore invalid. The
+re-measurement ran on Claude Code 2.1.337, against 2.1.263-2.1.266 for the old records, so
+version drift is a second cause of each change and the two causes cannot be separated.
+
+| Skill | Old record | Re-measured |
+|---|---|---|
+| decide | 81.4%, +9.6 | 77.4%, +6.8 |
+| log-decision | 43.1%, +15.8 | 84.3%, -2.5 |
+| backfill-decisions | 74.0% | 95.8% |
+| review-skill | 76.2%, +10.1 | 76.0%, +10.5 |
+| tune-agent-docs | 50.5%, -3.6 | 84.8%, +11.9 |
+| standard-first | 63.1%, +4.9 | 82.9%, +15.2 |
+| my-open-changes | none | 100.0%, +51.0 |
+
+Most of the movement comes from case and grader repairs in the same pass, and not from the shell
+alone. The decisions and agent-docs records predate their last edits: the log-decision layout
+change, and one reverted tune-agent-docs sentence with two case 04 graders moved to the trace.
+Re-run both before you read their scores as current.
+
+**`focus: files` never showed the judge a file.** It lists only the paths of files that the run
+created. It shows no content, and it leaves out every file that the run modified. A baseline that
+edited both docs in every run still showed the judge "(no file changes)". In decisions, those
+graders passed 7 of 84 times. `focus: {source: file, path: X}` shows the content of one exact
+path, including a scaffolded file that the run edited. A glob or a directory path makes that
+grader throw. decisions no longer uses `focus: files`, and agent-docs uses it in 2 graders. bdd
+uses it in 48, planning in 6 and code-review in 2, so their scores rest on file names until those
+graders move.
+
+**The sandbox blocks git and ctx7.** `/usr/bin/git` needs a temporary directory that the sandbox
+denies, so backfill runs read `.git` with their own scripts and never run `git log` as the skill
+writes it. ctx7 cannot be reached: `npx` fails to resolve, and the run cannot widen network
+access. NuGet restore also fails with a proxy 403. A standard-first case therefore measures how
+the skill handles a failed lookup, and not the lookup itself.
+
+**A document marked `partial: false` can still hold failed runs.** A usage limit failed 27 of 54
+runs at $0 in one agent-docs document, and the document did not mark itself partial. Check the
+`costUsd` and the `error` field of each run, and never trust the `partial` flag alone.
+
 ## State
 
-`decide` is the only skill measured on the new harness, on both axes, so it is the only entry in
-`README.md` that carries a score: `+9 pts vs. no skill`, from **+9.2%** over 4 behavior cases at one
-run per case, with the skill firing in 2 of those 4. That figure predates both the `--runs 3`
-default and the grader repairs above, so it carries no error bar and it is due a re-measurement. The
-other 14 skills carry converted suites that have not been run, and an unmeasured skill carries no
-score rather than a figure from the old harness. Run the full sweep to fill them in.
+The seven skills in the table above carry a score from a three-run sweep with Bash granted. The
+decisions and agent-docs records predate their last edits. bdd, code-review and planning have not been re-measured, and their
+`focus: files` graders must move before their scores mean anything.

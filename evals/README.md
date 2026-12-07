@@ -55,9 +55,13 @@ Follow them when you write a case or repair one.
 **Grade the outcome, not the retelling.** When the deliverable is a file, a
 commit, or a posted comment, point the grader at the artifact and not at the
 message the run wrote about it. A run that claims a file it never wrote must
-fail. `focus: files` shows the judge every file the run changed,
-`focus: {source: file, path: X}` shows it one file, and `file_exists` with a
-glob settles a path question with no judge at all. A side effect that would
+fail. Use `focus: {source: file, path: X}` to show the judge the content of one
+exact file, and name that file in the prompt so that the run writes it there. It
+also shows a scaffolded file that the run edited. A glob or a directory path
+makes the grader throw before the judge sees anything. Never use `focus: files`
+for content: it lists only the paths of files that the run created, with no
+content and no modified file. `file_exists` with a glob settles a path question
+with no judge at all. A side effect that would
 leave the sandbox goes through a stub CLI, and that stub records the call. The
 recorded call is the outcome, so grade `writes.log`, `posted-calls.log` or
 `tracker-calls.log`, and never the run's own summary of what it posted. Reserve
