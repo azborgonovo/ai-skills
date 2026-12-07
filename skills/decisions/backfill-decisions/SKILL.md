@@ -93,7 +93,7 @@ Run these sweeps. Run them per era when you work era by era.
 
 For each confirmed candidate, go straight into the writing steps of the log-decision skill, which cover the directory, the numbering, the filename, and the template. Do not ask the user again for information that the mining already established. Apply these retroactive adaptations:
 
-- **Template**: read `${CLAUDE_SKILL_DIR}/../log-decision/assets/dr-template.md`. When the file does not exist, stop and tell the user that this skill requires the log-decision skill.
+- **Layout**: choose it as the log-decision skill does. Use a project DR template first, then the layout of the existing DRs, then `${CLAUDE_SKILL_DIR}/../log-decision/assets/dr-template.md`. When that file does not exist, stop and tell the user that this skill requires the log-decision skill.
 - **File naming and numbering**: when the directory has an established pattern, such as the MADR-style `0007-use-postgres.md`, match it and continue its numbering. Use `DR-NNNN-kebab-title.md` only when the directory holds no consistent pattern. Number the DRs of one run in the chronological order of their decision dates.
 - **Status**: default to `adopted`. In a reversal pair, the original gets `superseded by DR-NNNN`, or `retired` when nothing replaced it.
 - **Date**: use the commit date of the decision, which is the first commit of the cluster or the merge date. Do **not** use today.

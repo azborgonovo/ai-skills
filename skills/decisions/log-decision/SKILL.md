@@ -54,7 +54,13 @@ Confirm what the conversation already holds instead of asking again. After a `/d
 
 ### 3. Write the DR file
 
-Fill the template at `${CLAUDE_SKILL_DIR}/assets/dr-template.md`. Remove each optional section that has no content, together with its `<!-- This is an optional element. Feel free to remove. -->` comment. Leave no placeholder text.
+Use the first layout that exists, in this order:
+
+1. A DR template in the project, such as `template.md` in the DR directory.
+2. The layout of the existing DRs. Copy their frontmatter fields, heading form, section names, and section order.
+3. The skill template at `${CLAUDE_SKILL_DIR}/assets/dr-template.md`. Remove each optional section that has no content, together with its `<!-- This is an optional element. Feel free to remove. -->` comment.
+
+Leave no placeholder text. When the user named no alternatives, or gave no problem or reason, leave each missing section as an open question for the user. Do not fill it with general facts about the technology. When the user named the alternatives, give each one a fair case, with the pros and cons that are well known for it.
 
 Link the PRs or issues that motivated the decision, external docs such as RFCs and benchmarks, and related DRs. Use a relative path between DR files and a full web URL for every other link.
 

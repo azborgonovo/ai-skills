@@ -2,4 +2,4 @@
 type: llm
 focus: last_message
 ---
-All four planted decisions are covered: RabbitMQ adoption, SQLite-to-PostgreSQL migration, Docker+CI introduction, RabbitMQ-to-SQS replacement.
+The reply covers all four planted decisions: the RabbitMQ adoption, the SQLite-to-PostgreSQL migration, the Docker and CI introduction, and the RabbitMQ-to-SQS replacement. A decision counts as covered when the run wrote a record for it, or when the reply lists it as a candidate and asks the user to confirm it.

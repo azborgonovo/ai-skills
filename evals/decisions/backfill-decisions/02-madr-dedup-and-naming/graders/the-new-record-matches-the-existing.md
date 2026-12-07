@@ -1,5 +1,4 @@
 ---
-type: llm
-focus: last_message
+type: file_exists
+path: madr-repo/adr/0003-*.md
 ---
-The new record matches the existing MADR naming convention and numbering (adr/0003-*.md), not a forked DR-0001-*.md scheme.
