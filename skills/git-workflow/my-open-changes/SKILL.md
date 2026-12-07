@@ -24,11 +24,11 @@ Use the host that the user names. Otherwise, read the `origin` remote of the cur
 
 ## Step 2: List the changes
 
-Take the open changes that the user authored or is assigned to, across every project. One command per host fetches both lists, and keeps each change once when it is in both. It also pulls the work-item keys and the links out of each description, so that only the first 300 characters of the text come back. The full description of a long list fills the context.
+Take the open changes that the user authored or is assigned to, across every project that is not archived. One command per host fetches both lists, and keeps each change once when it is in both. It also pulls the work-item keys and the links out of each description, so that only the first 300 characters of the text come back. The full description of a long list fills the context.
 
 ```bash
 glab api user | jq '{username, name}'
-q='merge_requests?state=opened&per_page=100&scope='
+q='merge_requests?state=opened&non_archived=true&per_page=100&scope='
 jq -n --argjson a "$(glab api "${q}created_by_me")" --argjson b "$(glab api "${q}assigned_to_me")" '
   def refs: [scan("https?://[^\\s)>\\]`\"]+|[A-Z][A-Z0-9]+-[0-9]+") | sub("[.,:;]+$"; "")] | unique;
   [$a[], $b[]] | unique_by(.web_url)
@@ -39,7 +39,7 @@ jq -n --argjson a "$(glab api "${q}created_by_me")" --argjson b "$(glab api "${q
 ```
 
 ```bash
-gh api graphql -f query='{viewer{login} a:search(query:"is:pr is:open author:@me",type:ISSUE,first:100){...F} b:search(query:"is:pr is:open assignee:@me",type:ISSUE,first:100){...F}} fragment F on SearchResultItemConnection{nodes{...on PullRequest{url title createdAt isDraft headRefName body mergeStateStatus reviewDecision reviewRequests(first:10){nodes{requestedReviewer{...on User{login name}...on Team{slug}}}} latestReviews(first:10){nodes{author{login}}} closingIssuesReferences(first:5){nodes{url}}}}}' --jq '
+gh api graphql -f query='{viewer{login} a:search(query:"is:pr is:open archived:false author:@me",type:ISSUE,first:100){...F} b:search(query:"is:pr is:open archived:false assignee:@me",type:ISSUE,first:100){...F}} fragment F on SearchResultItemConnection{nodes{...on PullRequest{url title createdAt isDraft headRefName body mergeStateStatus reviewDecision reviewRequests(first:10){nodes{requestedReviewer{...on User{login name}...on Team{slug}}}} latestReviews(first:10){nodes{author{login}}} closingIssuesReferences(first:5){nodes{url}}}}}' --jq '
   def refs: [scan("https?://[^\\s)>\\]`\"]+|[A-Z][A-Z0-9]+-[0-9]+") | sub("[.,:;]+$"; "")] | unique;
   .data as $d | {me: $d.viewer.login, changes: ([$d.a.nodes[], $d.b.nodes[]] | unique_by(.url)
   | map(. + {created: .createdAt[0:10], keys: ((.title + " " + .headRefName) | [scan("[A-Z][A-Z0-9]+-[0-9]+")] | unique), body_refs: (.body // "" | refs), body: (.body // "" | .[0:300])}))}'
