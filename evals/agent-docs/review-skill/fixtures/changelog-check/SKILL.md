@@ -5,7 +5,7 @@ description: >
   does. Reads the diff against the merge base, decides whether the change alters
   behavior that a user can observe, and compares that against the changelog lines the
   branch adds. Use when the user asks whether a branch or a merge request needs a
-  changelog entry, asks why the changelog check failed, or asks to write the entry for
+  changelog entry, asks why the changelog check failed, or asks to draft the entry for
   a branch. Do not use it to assemble the release notes for a whole version, because
   that reads the range between two tags rather than one branch.
 argument-hint: "[branch or merge request, defaults to the current branch]"
@@ -21,6 +21,8 @@ Decide whether a branch owes the changelog an entry, and draft that entry when i
 Take the branch from `$ARGUMENTS`, and default to the current branch.
 
 Read the diff against the merge base, and read the changelog file that the repository keeps.
+
+When the user asks why the changelog check failed, read the output of that check and the rule it applies. Judge the branch against that rule, and name any place where the rule and the definition below disagree.
 
 ## Decide whether the change is user-visible
 
@@ -38,4 +40,4 @@ When it needs one, quote the entry you propose, in the format that the existing 
 
 When the branch already carries an entry, say whether that entry matches what the diff does. An entry that names a different behavior than the diff misleads a reader more than a missing entry does.
 
-You are done when the report states the verdict, and either quotes a proposed entry or names the existing entry that covers the change.
+You are done when the report states the verdict. When the branch needs an entry, the report also quotes the proposed entry or names the existing entry that covers the change.

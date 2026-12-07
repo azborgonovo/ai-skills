@@ -58,8 +58,8 @@ Explore, capture, and reconstruct the reasoning behind significant decisions as 
 
 Author and tighten the docs that steer AI coding agents — a single SKILL.md or a repo's full CLAUDE.md/AGENTS.md/editor-rules corpus.
 
-- **[/review-skill](skills/agent-docs/review-skill/SKILL.md)** — Audits a skill that exists, for its triggering, scope, structure, prose, and domain accuracy. *Auto · Adopt · +10 pts vs. no skill*
-- **[/tune-agent-docs](skills/agent-docs/tune-agent-docs/SKILL.md)** — Reviews every markdown file that steers an AI agent in a repository as one corpus, then tightens them. That covers CLAUDE.md, AGENTS.md, the Cursor, Cline, Windsurf, and Kiro rules, and the Copilot instructions. *Auto · Trial · -4 pts vs. no skill*
+- **[/review-skill](skills/agent-docs/review-skill/SKILL.md)** — Audits a skill that exists, for its triggering, scope, structure, prose, and domain accuracy. *Auto · Adopt · +11 pts vs. no skill*
+- **[/tune-agent-docs](skills/agent-docs/tune-agent-docs/SKILL.md)** — Reviews every markdown file that steers an AI agent in a repository as one corpus, then tightens them. That covers CLAUDE.md, AGENTS.md, the Cursor, Cline, Windsurf, and Kiro rules, and the Copilot instructions. *Auto · Trial · +12 pts vs. no skill*
 
 ### `engineering-practices`
 
