@@ -40,6 +40,16 @@ The loop stops on any of these events:
   each line on its own, instead of the whole response.
 - The loop ran `max_iters` iterations and no sentinel arrived.
 - The `claude` process exits with a non-zero code.
+- An iteration ends without a successful result, for example on an error or a turn limit inside Claude Code.
+
+The exit code tells a caller, such as a script or a CI job, how the run ended:
+
+| Exit code      | Meaning                                                  |
+|----------------|----------------------------------------------------------|
+| `0`            | The sentinel arrived. The work is done.                  |
+| `3`            | The loop hit `max_iters`. The run is capped, not done.   |
+| `4`            | An iteration ended without a successful result.          |
+| any other      | The exit code of the failed `claude` process.            |
 
 ## Writing a prompt for the loop
 

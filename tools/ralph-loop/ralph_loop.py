@@ -10,7 +10,11 @@ real time. The loop stops as soon as one of these happens:
     there is no work left; a lead-in sentence before the sentinel line is
     tolerated, since models don't reliably omit one)
   - --max-iters iterations have run without a match (safety cap)
-  - the `claude` process exits non-zero
+  - the `claude` process exits non-zero, or its final result is an error
+
+Exit codes: 0 when the sentinel arrived, the `claude` exit code when it
+failed, 3 when the cap fired, and 4 when an iteration ended without a
+successful result.
 
 This is a Python port of a zsh + jq script (see the repo history / gist this
 was based on) kept for portability: no zsh or jq dependency, just Python 3
@@ -33,6 +37,9 @@ import subprocess
 import sys
 
 ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
+
+EXIT_CAPPED = 3
+EXIT_NO_RESULT = 4
 
 RESET = "\x1b[0m"
 DIM = "\x1b[90m"
@@ -148,7 +155,8 @@ def format_event(event: dict) -> str:
 def run_iteration(claude_bin: str, prompt_path: str, emit) -> tuple[int, str | None]:
     """Run one `claude` pass over the prompt file, streaming formatted output via emit.
 
-    Returns (exit_code, last_result_text).
+    Returns (exit_code, last_result_text). The text is None unless the
+    iteration ended with a successful result.
     """
     with open(prompt_path, "rb") as prompt_stream:
         proc = subprocess.Popen(
@@ -177,8 +185,8 @@ def run_iteration(claude_bin: str, prompt_path: str, emit) -> tuple[int, str | N
             except json.JSONDecodeError:
                 continue
             emit(format_event(event))
-            if event.get("type") == "result":
-                last_result = event.get("result")
+            if event.get("type") == "result" and not event.get("is_error") and event.get("subtype") == "success":
+                last_result = event.get("result") or ""
 
         proc.wait()
 
@@ -238,15 +246,18 @@ def main() -> int:
 
         if exit_code != 0:
             print(f"claude exited non-zero ({exit_code}); stopping.", file=sys.stderr)
-            break
+            return exit_code
+
+        if last_result is None:
+            print("claude ended the iteration without a successful result; stopping.", file=sys.stderr)
+            return EXIT_NO_RESULT
 
         if has_sentinel_line(last_result, args.sentinel):
             print(f'Got sentinel ("{args.sentinel}") — stopping loop.')
-            break
-    else:
-        print(f'Hit max_iters ({args.max_iters}) without "{args.sentinel}".', file=sys.stderr)
+            return 0
 
-    return 0
+    print(f'Hit max_iters ({args.max_iters}) without "{args.sentinel}"; capped.', file=sys.stderr)
+    return EXIT_CAPPED
 
 
 if __name__ == "__main__":
