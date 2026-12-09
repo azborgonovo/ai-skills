@@ -130,7 +130,23 @@ def run(plugin: str, tag: str, args: argparse.Namespace) -> int:
     # Early access. An enabled organization needs nothing; every other client,
     # including CI, needs this. See the plugin-eval availability rules.
     env.setdefault("CLAUDE_CODE_WALNUT_SPIRE", "1")
-    return subprocess.run(cmd, cwd=REPO, env=env).returncode
+    result = results / f"{tag}.json"
+    before = result.stat().st_mtime if result.exists() else None
+    code = subprocess.run(cmd, cwd=REPO, env=env).returncode
+    if result.exists() and result.stat().st_mtime != before:
+        record_agent_model(result, args.model)
+    return code
+
+
+def record_agent_model(result: Path, model: str | None) -> None:
+    """Stamps the agent model into the result document beside its judgeModel.
+
+    `claude plugin eval` records the judge but not the agent, and a score is
+    only comparable with another score from the same model.
+    """
+    doc = json.loads(result.read_text())
+    doc.setdefault("suite", {})["agentModel"] = model or "unpinned (CLI default)"
+    result.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
 
 
 def main() -> int:
@@ -152,6 +168,10 @@ def main() -> int:
     ap.add_argument("--no-build", dest="build", action="store_false",
                     help="skip rebuilding fixture repositories")
     args = ap.parse_args()
+
+    if not args.model and not args.dry_run:
+        print("warning: --model is not set, so the scores belong to whatever model the "
+              "CLI defaults to today", file=sys.stderr)
 
     wanted = args.tag or list(ABLATION)
     targets = plugins()
