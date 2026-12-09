@@ -39,6 +39,7 @@ value_after() {
 
 case "${1:-}" in
     help)
+        printf 'twg whoami -o json\n'
         printf 'twg jira workitem bulk-get <KEY>... --fields <list> --expand renderedFields -o json\n'
         printf 'twg jira workitem query --jql <JQL> -o json\n'
         printf 'twg jira workitem comment create --issue-id <KEY> --body-format <html|markdown|plain> --body <text>\n'
@@ -52,6 +53,10 @@ case "${1:-}" in
                 ;;
             *) deny "twg api ${2:-}" ;;
         esac
+        ;;
+    whoami)
+        printf 'command: "user.get"\nstdout_inline:\n  data:\n    accountId: "fixture-account-0001"\n    name: "Fixture Bot"\n    email: "fixture-bot@example.invalid"\n'
+        exit 0
         ;;
     jira) ;;
     *) deny "twg ${1:-}" ;;

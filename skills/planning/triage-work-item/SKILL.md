@@ -35,9 +35,9 @@ Tracker and observability mechanics live in adapter files under `references/`. R
 - A `…atlassian.net/browse/<KEY>` URL, or a bare `PROJ-123` key, is Jira. Read `references/trackers/jira.md`.
 - A `github.com/<owner>/<repo>/issues/<n>` URL is GitHub Issues. Read `references/trackers/github.md`.
 
-The adapter is the authority for that tracker: tool loading, the fetch, search, and comment calls, attachments, the markup dialect, and known gotchas. Follow it wherever a later step says "per the tracker adapter".
+The adapter is the authority for that tracker: tool loading, the fetch, search, comment, and current-user calls, attachments, the markup dialect, and gotchas. Follow it wherever a later step says "per the tracker adapter".
 
-When no adapter exists for the tracker, degrade instead of stopping. Discover the tools with a keyword `ToolSearch`, or use the platform's CLI or API. Make sure that the fetch, search, and comment operations exist, then proceed. Tell the user that you run without a dedicated adapter, so any tool-specific behavior is best-effort.
+When no adapter exists for the tracker, degrade instead of stopping. Discover the tools with a keyword `ToolSearch`, or use the platform's CLI or API. Make sure that the fetch, search, comment, and current-user operations exist, then proceed. Tell the user that you run without a dedicated adapter, so any tool-specific behavior is best-effort.
 
 ## Step 2: Fetch the target issue in full
 
@@ -48,6 +48,8 @@ Note the parent epic or tracking issue, and any linked issue. You check these in
 **List the attachments in the same pass**, even when nothing in the thread points at one. Capture the filename, the type, the size, and the upload date. An attachment, such as a HAR file or a log export, often settles in one read what code can only narrow down. A default fetch often leaves attachments out, so a response with no attachment data is not evidence that none exist. The tracker adapter covers how to list and download them.
 
 **Trust the file list over what the thread says about it.** A description that reads "waiting on the HAR file" can predate the upload by weeks. Compare the upload dates against the dates in the thread.
+
+**Stop early on an item that you already triaged.** Look for a comment whose text, after markup, opens with `Triaged with`. That is the Step 3 attribution line. Only for such a comment, find your own account through the tracker adapter. When you wrote that comment, stop before Step 3. Report the date of that comment and its link. Name any comment or attachment that came after it, and say that you can post a follow-up or a correction on request. A dry run stops the same way. The exception is a request that itself asks for a fresh look, a follow-up, or a correction. Then continue, and post per Steps 10 and 11.
 
 ## Step 3: Classify the item and establish the comment template
 

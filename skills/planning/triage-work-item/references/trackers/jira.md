@@ -29,13 +29,15 @@ The fields sit flat on the item, and not nested under a `fields` key. Project th
 OUT=<output_files.stdout>
 jq -r '.data.items[0].data | {key, summary, type: .issuetype.name, status: .status.name, parent: .parent.key, links: [.issuelinks[]?]}' "$OUT"
 jq -r '.data.items[0].data.renderedFields.description' "$OUT"
-jq -r '.data.items[0].data.renderedFields.comment.comments[] | "\n--- \(.created) — \(.author.displayName) ---\n\(.body)"' "$OUT"
+jq -r '.data.items[0].data.renderedFields.comment.comments[] | "\n--- \(.created) — \(.author.displayName) (\(.author.accountId)) ---\n\(.body)"' "$OUT"
 jq -r '.data.items[0].data.attachment[]? | "\(.id) | \(.filename) | \(.created) | \(.size) bytes | \(.mimeType)"' "$OUT"
 ```
 
 The comment projection satisfies the Step 2 requirement in one call, because it gives the whole thread in order. The parent epic key is `.parent.key`, and the linked issues sit under `.issuelinks`.
 
 `bulk-get` does not return `attachment` by default, which is why the command above lists it explicitly. Omit it, and the response gives no hint that the issue holds any file. Note the `.created` date on each attachment. That date is what tells you that a file landed long before the comment still asking for it.
+
+For the Step 2 check for an earlier triage, `twg whoami -o json` gives your `accountId`. Compare it with the `accountId` of each comment author.
 
 `bulk-get` takes several keys at once, so use it to hydrate a batch of related issues in one round trip, instead of looping over `get`.
 
@@ -81,7 +83,7 @@ twg jira workitem comment create --issue-id <KEY> --body-format markdown --body 
 The Atlassian MCP tools are usually deferred. When `mcp__claude_ai_Atlassian__getJiraIssue` is not already callable, load it first:
 
 ```
-ToolSearch: select:mcp__claude_ai_Atlassian__getJiraIssue,mcp__claude_ai_Atlassian__addCommentToJiraIssue,mcp__claude_ai_Atlassian__searchJiraIssuesUsingJql
+ToolSearch: select:mcp__claude_ai_Atlassian__getJiraIssue,mcp__claude_ai_Atlassian__addCommentToJiraIssue,mcp__claude_ai_Atlassian__searchJiraIssuesUsingJql,mcp__claude_ai_Atlassian__atlassianUserInfo
 ```
 
 When `ToolSearch` surfaces only `mcp__claude_ai_Atlassian__authenticate`, the connector needs OAuth. Call `authenticate`, share the returned URL with the user, wait for their confirmation, then retry the `ToolSearch` call. Do not proceed to the fetch until the real tools are available.
@@ -91,6 +93,8 @@ The `cloudId` for every Atlassian call is the site hostname, such as `acme.atlas
 ### Fetch the issue (Step 2)
 
 Call `getJiraIssue` with `fields: ["*all", "comment"]` and `responseContentFormat: "markdown"`. That call returns the description plus the full comment thread. Read the whole thread in order.
+
+For the Step 2 check for an earlier triage, call `mcp__claude_ai_Atlassian__atlassianUserInfo` for your `account_id`. Compare it with the `accountId` of each comment author.
 
 The parent epic key sits on the fields of the issue. The linked issues, which are duplicates, relates-to links, and blocks links, sit under `issuelinks`. `*all` also brings back `attachment`. Read its `filename`, `created`, `size`, and `mimeType` entries, as Step 2 asks, and keep the `content` URL for each one.
 

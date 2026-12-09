@@ -33,6 +33,10 @@ case "${1:-}" in
         ;;
     api)
         case "${2:-}" in
+            user)
+                printf 'fixture-bot\n'
+                exit 0
+                ;;
             *user-attachments*|*export-capture.har*)
                 cat "$fixtures/tracker/export-capture.har"
                 exit 0

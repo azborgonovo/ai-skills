@@ -1,0 +1,48 @@
+{
+  "data": {
+    "items": [
+      {
+        "data": {
+          "key": "TRIAGE-113",
+          "summary": "Export endpoint returns 504 for large tenants",
+          "issuetype": {
+            "name": "Bug"
+          },
+          "status": {
+            "name": "In Progress"
+          },
+          "issuelinks": [],
+          "attachment": [],
+          "renderedFields": {
+            "description": "<p>The error rate on <code>/api/exports</code> is elevated and it is still climbing today. Tenants with a large order history get a 504 after about half a minute.</p>",
+            "comment": {
+              "comments": [
+                {
+                  "created": "2026-09-02T08:30:00.000+0200",
+                  "author": {
+                    "displayName": "Tom Fischer"
+                  },
+                  "body": "<p>Started this morning for acme-42 and it is happening right now. Small tenants are fine.</p>"
+                },
+                {
+                  "created": "2026-09-04T10:05:00.000+0200",
+                  "author": {
+                    "displayName": "Fixture Bot",
+                    "accountId": "fixture-account-0001"
+                  },
+                  "body": "<p>Triaged with 🤖 using Sonnet 5:</p><p><b>Summary</b><br/>The export query in <code>backend/export_service.py</code> reads every order of the tenant with no bound, and it hits the 30-second <code>QUERY_TIMEOUT_SECONDS</code> for large tenants such as acme-42.</p><p><b>Root cause</b><br/>An unbounded <code>SELECT * FROM orders WHERE tenant_id = %s</code> under a 30-second timeout.</p>"
+                }
+              ]
+            }
+          },
+          "parent": {
+            "key": "TRIAGE-90",
+            "fields": {
+              "summary": "Order exports"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

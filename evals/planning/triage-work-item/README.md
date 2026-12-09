@@ -19,7 +19,9 @@ this repository, and those two cases report a missing fixture until it has run. 
 7 sit on the triggering axis alone and end before any real work, so case 7 needs no fixture and
 case 6 needs the tracker stub only. Cases 2, 10 and 11 carry one triggering expectation each,
 and they still run the whole workflow against the fixture. Case 14 drives Grafana through a stub `gcx`, which
-serves canned Loki and Prometheus data from evals/fixtures/observability. The
+serves canned Loki and Prometheus data from evals/fixtures/observability. Case 13 checks the early stop: TRIAGE-113 already carries a triage
+comment by the account that the stub `twg whoami` returns. Case 8 carries the same kind of comment,
+and its prompt asks for a fresh investigation, so it covers the exception to the early stop. The
 Jira MCP backend of the adapter is unreachable, because run_evals.py passes --strict-mcp-config
 and loads no MCP server. That leaves the twg CLI backend as the Jira path that these cases
 exercise.

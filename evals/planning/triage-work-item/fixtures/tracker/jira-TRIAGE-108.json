@@ -27,7 +27,8 @@
                 {
                   "created": "2026-09-03T14:22:00.000+0200",
                   "author": {
-                    "displayName": "Automation Bot"
+                    "displayName": "Fixture Bot",
+                    "accountId": "fixture-account-0001"
                   },
                   "body": "<p>Triaged with 🤖 using Sonnet 5:</p><p><b>What's happening</b><br/>I could not confirm a mechanism.</p><p><b>Root cause</b><br/>The repository holds no export code at all. There is no export endpoint and no download handler anywhere in the checkout, so the button most likely calls a route that was never built.</p>"
                 }

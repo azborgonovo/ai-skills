@@ -18,6 +18,8 @@ gh issue view <url> --comments --json title,body,comments,labels,milestone,url
 
 The `--comments` flag, or the `comments` JSON field, pulls the full discussion thread. GitHub has no first-class "parent epic". The nearest equivalents are the milestone, the labels, and any issue referenced in the body or the timeline. Note the cross-references for Step 6.
 
+For the Step 2 check for an earlier triage, `gh api user --jq .login` gives your login. Compare it with the `author.login` of each comment.
+
 **Attachments have no field of their own here.** GitHub inlines them as Markdown links in the body and in the comment text. So the Step 2 attachment pass means scanning that text for upload URLs, rather than reading a list. Pull them out of the JSON that you already fetched:
 
 ```
