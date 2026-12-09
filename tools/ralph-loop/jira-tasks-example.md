@@ -13,7 +13,7 @@ Use Atlassian's `twg` CLI for the tracker, and the `glab` MCP tools (`glab_mr_cr
    1. Fetch the latest from origin and prune any stale worktree entries left behind by earlier iterations: `git fetch origin main && git worktree prune`
    2. Add a new worktree for the branch off `origin/main`, using the pattern `{TASK-NUMBER}-{short-slug}` for both the branch name and the worktree directory: `git worktree add ~/projects/.worktrees/{repo}/{TASK-NUMBER}-{short-slug} -b {TASK-NUMBER}-{short-slug} origin/main` (e.g. `~/projects/.worktrees/my-service/PROJ-103-add-user-auth`)
    3. Run every remaining step below — implementation, tests, commit, push — from inside that worktree directory, not the shared clone.
-6. **Implement the change** — implement the work described in the task. Run the test suite after each meaningful change. Keep iterating until all tests pass.
+6. **Implement the change** — implement the work described in the task. Run the test suite after each meaningful change. Keep iterating until all tests pass. If you cannot make them pass, do not push. Comment on the task with the failing tests and what you tried. Leave the task in `"In Progress"` and keep the worktree for a person to inspect. Then go to step 10.
 7. **Commit and push** — commit the changes, then push the branch to origin.
 8. **Create a draft MR** — call `glab_mr_create` with an explicit `--repo`/`-R <group>/<project>` argument (remote auto-detection isn't reliable here). If it still fails to resolve the project, fall back to `glab_api` with a direct `POST projects/<url-encoded group%2Fproject>/merge_requests` call instead of retrying `glab_mr_create` blind. The draft MR must target `main` and include:
    - A clear title derived from the task title
