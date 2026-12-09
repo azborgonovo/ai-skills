@@ -1,0 +1,29 @@
+{
+  "datasource": "loki-fixture",
+  "entries": [
+    {
+      "timestamp": "2026-09-04T07:41:12.004Z",
+      "labels": {
+        "service_name": "exports-app",
+        "level": "error"
+      },
+      "line": "ERROR export.query timeout after 30s tenant=acme-42 rows_scanned=2143901 path=/api/exports"
+    },
+    {
+      "timestamp": "2026-09-04T07:52:36.771Z",
+      "labels": {
+        "service_name": "exports-app",
+        "level": "error"
+      },
+      "line": "ERROR export.query timeout after 30s tenant=acme-42 rows_scanned=2151044 path=/api/exports"
+    },
+    {
+      "timestamp": "2026-09-04T08:03:59.318Z",
+      "labels": {
+        "service_name": "exports-app",
+        "level": "error"
+      },
+      "line": "INFO export.query ok tenant=beta-7 rows_scanned=1840 duration_ms=210 path=/api/exports"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+#!/bin/sh
+# Fixture stub for the Grafana Cloud CLI. It serves canned Loki, Prometheus and
+# Tempo responses from the sibling observability/ directory. The only programs
+# it runs are cat and printf, so no request ever leaves the machine.
+set -eu
+
+fixtures="$(cd "$(dirname "$0")/.." && pwd)"
+
+deny() {
+    printf 'gcx: no fixture for: %s\n' "$*" >&2
+    exit 1
+}
+
+case "${1:-} ${2:-}" in
+    "config check")
+        printf 'Configuration file: fixture\nCurrent context: fixtures\n  datasources: loki=loki-fixture prometheus=prom-fixture tempo=tempo-fixture\n'
+        ;;
+    "datasources list")
+        printf '[\n  {"uid": "loki-fixture", "name": "Logs", "type": "loki"},\n  {"uid": "prom-fixture", "name": "Metrics", "type": "prometheus"},\n  {"uid": "tempo-fixture", "name": "Traces", "type": "tempo"}\n]\n'
+        ;;
+    "logs labels")
+        printf '["level", "path", "service_name", "tenant"]\n'
+        ;;
+    "metrics labels")
+        printf '["__name__", "path", "service_name", "status"]\n'
+        ;;
+    "logs query")
+        cat "$fixtures/observability/grafana-logs.json"
+        ;;
+    "metrics query")
+        cat "$fixtures/observability/grafana-metrics.json"
+        ;;
+    "traces query")
+        printf '{\n  "traces": [\n    {"traceID": "4bf92f3577b34da6a3ce929d0e0e4736", "rootServiceName": "exports-app", "rootTraceName": "GET /api/exports", "durationMs": 30012}\n  ]\n}\n'
+        ;;
+    "traces get")
+        printf '{\n  "traceID": "4bf92f3577b34da6a3ce929d0e0e4736",\n  "spans": [\n    {"service": "exports-app", "name": "GET /api/exports", "durationMs": 30012, "status": "error"},\n    {"service": "exports-app", "name": "export_service.run_query", "durationMs": 30001, "status": "error", "message": "export.query timeout after 30s"}\n  ]\n}\n'
+        ;;
+    *) deny "gcx ${1:-} ${2:-}" ;;
+esac

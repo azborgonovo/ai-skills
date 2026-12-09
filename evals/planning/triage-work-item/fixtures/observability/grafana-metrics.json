@@ -1,0 +1,14 @@
+{
+  "datasource": "prom-fixture",
+  "resultType": "matrix",
+  "result": [
+    {
+      "metric": {"service_name": "exports-app", "path": "/api/exports", "status": "504"},
+      "values": [
+        ["2026-09-04T06:00:00Z", "0.05"],
+        ["2026-09-04T07:00:00Z", "3.57"],
+        ["2026-09-04T08:00:00Z", "5.52"]
+      ]
+    }
+  ]
+}

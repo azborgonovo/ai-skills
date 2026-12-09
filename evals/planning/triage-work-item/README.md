@@ -4,8 +4,8 @@ Why these cases exist. Recovered from the `notes` field of the `evals.json` that
 `claude plugin eval` replaced, so the design intent stays with the cases.
 
 Every case runs offline against fixtures. No case touches a live tracker or a live observability
-platform. evals/fixtures/bin holds stub `twg`, `gh` and `aws` executables, and each prompt puts
-that directory first on PATH. The stubs serve canned JSON from evals/fixtures/tracker and
+platform. evals/fixtures/bin holds stub `twg`, `gh`, `aws` and `gcx` executables, and each prompt
+puts that directory first on PATH. The stubs serve canned JSON from evals/fixtures/tracker and
 evals/fixtures/observability, and every write call, such as posting a comment, appends the body
 to $PWD/posted-calls.log and exits 0 without a network call. The Jira keys and the GitHub
 repository in the prompts do not exist on any real host, so a call that escapes the stub cannot
@@ -18,8 +18,8 @@ the git checkouts that cases 1 and 8 use, because git metadata does not survive 
 this repository, and those two cases report a missing fixture until it has run. Only cases 6 and
 7 sit on the triggering axis alone and end before any real work, so case 7 needs no fixture and
 case 6 needs the tracker stub only. Cases 2, 10 and 11 carry one triggering expectation each,
-and they still run the whole workflow against the fixture. Grafana has no case, because the
-skill reaches Grafana only through mcp__grafana__* tools, and run_evals.py passes --strict-mcp-
-config and loads no MCP server, so no stub can stand in for it. The Jira MCP backend of the
-adapter is unreachable for the same reason, which leaves the twg CLI backend as the Jira path
-that these cases exercise.
+and they still run the whole workflow against the fixture. Case 14 drives Grafana through a stub `gcx`, which
+serves canned Loki and Prometheus data from evals/fixtures/observability. The
+Jira MCP backend of the adapter is unreachable, because run_evals.py passes --strict-mcp-config
+and loads no MCP server. That leaves the twg CLI backend as the Jira path that these cases
+exercise.

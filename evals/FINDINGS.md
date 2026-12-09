@@ -34,9 +34,6 @@ no MCP server and the tool is absent; the model has to fall back to a `glab` Bas
 to reach the stub CLI. The write path is covered, because the stubs log every write and answer with
 a canned success. `mocks/` does not help until a plugin declares the server itself.
 
-**Grafana has no case at all.** It is reachable only over MCP, and no stub can stand in for it, so
-the `triage-work-item` suite drives CloudWatch, which is a CLI, instead.
-
 **`implement-scenarios` mandates a blocking `AskUserQuestion`.** That is unusable in a headless
 one-turn run, so every one of its cases works around it. The skill is right and the measurement is
 the thing that cannot follow.
