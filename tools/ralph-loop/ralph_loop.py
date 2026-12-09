@@ -152,7 +152,7 @@ def format_event(event: dict) -> str:
     return ""
 
 
-def run_iteration(claude_bin: str, prompt_path: str, emit) -> tuple[int, dict | None]:
+def run_iteration(claude_bin: str, prompt_path: str, emit, extra_args: list[str]) -> tuple[int, dict | None]:
     """Run one `claude` pass over the prompt file, streaming formatted output via emit.
 
     Returns (exit_code, the final `result` event, or None when none arrived).
@@ -167,6 +167,7 @@ def run_iteration(claude_bin: str, prompt_path: str, emit) -> tuple[int, dict | 
                 "stream-json",
                 "--verbose",
                 "--include-partial-messages",
+                *extra_args,
             ],
             stdin=prompt_stream,
             stdout=subprocess.PIPE,
@@ -238,6 +239,11 @@ def main() -> int:
         help="Path to the claude CLI (default: $RALPH_CLAUDE_BIN or 'claude' on PATH).",
     )
     parser.add_argument(
+        "--resume-session",
+        action="store_true",
+        help="Resume the previous iteration's session instead of starting a fresh one each time.",
+    )
+    parser.add_argument(
         "--usage-log",
         help="Append one JSON line per iteration to this file: turns, cost, and tokens by billing class.",
     )
@@ -257,19 +263,22 @@ def main() -> int:
 
     print(f'prompt: {args.prompt_file} | sentinel: "{args.sentinel}" | max iters: {args.max_iters}')
 
+    session_id = None
     iteration = 0
     while iteration < args.max_iters:
         iteration += 1
         emit(f"\n{MAGENTA}{BOLD}===== Iteration {iteration} ====={RESET}\n")
 
+        extra_args = ["--resume", session_id] if args.resume_session and session_id else []
         try:
-            exit_code, result_event = run_iteration(args.claude_bin, args.prompt_file, emit)
+            exit_code, result_event = run_iteration(args.claude_bin, args.prompt_file, emit, extra_args)
         except FileNotFoundError:
             print(f"claude binary not found: {args.claude_bin}", file=sys.stderr)
             return 1
 
         print()
 
+        session_id = (result_event or {}).get("session_id") or session_id
         if args.usage_log:
             log_usage(args.usage_log, iteration, result_event)
 

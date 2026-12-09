@@ -32,6 +32,7 @@ python tools/ralph-loop/ralph_loop.py my-prompt.md FINISHED 20
 
 | Option              | Meaning                                                                               |
 |---------------------|---------------------------------------------------------------------------------------|
+| `--resume-session`  | Resume the previous iteration's session instead of a fresh one. See below.            |
 | `--usage-log PATH`  | Append one JSON line per iteration to `PATH`: turns, cost, and tokens by billing class. |
 | `--claude-bin PATH` | Path to the `claude` CLI. The default is `$RALPH_CLAUDE_BIN`, or `claude` on `PATH`.  |
 
@@ -85,3 +86,13 @@ to the agent directly, the agent finds again from scratch, every time. Two habit
 - **Put static facts in the prompt.** Tracker site IDs, your tracker username, the org name of the repository host,
   and similar constants do not change between iterations. Write them into the prompt, instead of a lookup on every
   iteration.
+
+### Fresh sessions or one resumed session
+
+By default, each iteration starts a fresh session. With `--resume-session`, each iteration resumes the session of the
+iteration before it. The agent then keeps what it learned about the tools, the repositories, and the conventions.
+When the context fills, Claude Code compacts it. The prompt file goes in again on each iteration, so the session grows
+by the size of the prompt each time.
+
+Neither mode is measured as better. Before you change the mode for real work, run the same task queue in both modes
+with `--usage-log`. Compare the cost for each completed task, and the quality of the work.
