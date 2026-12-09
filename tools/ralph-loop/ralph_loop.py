@@ -239,6 +239,15 @@ def main() -> int:
         help="Path to the claude CLI (default: $RALPH_CLAUDE_BIN or 'claude' on PATH).",
     )
     parser.add_argument(
+        "--model",
+        help="Model for every iteration. Without it, the claude CLI default applies, and that default can change.",
+    )
+    parser.add_argument(
+        "--effort",
+        choices=["low", "medium", "high", "xhigh", "max"],
+        help="Effort level for every iteration. Without it, the model's default applies.",
+    )
+    parser.add_argument(
         "--resume-session",
         action="store_true",
         help="Resume the previous iteration's session instead of starting a fresh one each time.",
@@ -261,7 +270,16 @@ def main() -> int:
         sys.stdout.write(text if color_enabled else ANSI_RE.sub("", text))
         sys.stdout.flush()
 
-    print(f'prompt: {args.prompt_file} | sentinel: "{args.sentinel}" | max iters: {args.max_iters}')
+    print(
+        f'prompt: {args.prompt_file} | sentinel: "{args.sentinel}" | max iters: {args.max_iters}'
+        f" | model: {args.model or 'CLI default'} | effort: {args.effort or 'model default'}"
+    )
+
+    pinned_args = []
+    if args.model:
+        pinned_args += ["--model", args.model]
+    if args.effort:
+        pinned_args += ["--effort", args.effort]
 
     session_id = None
     iteration = 0
@@ -269,7 +287,7 @@ def main() -> int:
         iteration += 1
         emit(f"\n{MAGENTA}{BOLD}===== Iteration {iteration} ====={RESET}\n")
 
-        extra_args = ["--resume", session_id] if args.resume_session and session_id else []
+        extra_args = pinned_args + (["--resume", session_id] if args.resume_session and session_id else [])
         try:
             exit_code, result_event = run_iteration(args.claude_bin, args.prompt_file, emit, extra_args)
         except FileNotFoundError:

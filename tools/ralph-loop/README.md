@@ -32,9 +32,14 @@ python tools/ralph-loop/ralph_loop.py my-prompt.md FINISHED 20
 
 | Option              | Meaning                                                                               |
 |---------------------|---------------------------------------------------------------------------------------|
+| `--model MODEL`     | Model for every iteration. Without it, the `claude` CLI default applies.              |
+| `--effort LEVEL`    | Effort for every iteration: `low`, `medium`, `high`, `xhigh`, or `max`.               |
 | `--resume-session`  | Resume the previous iteration's session instead of a fresh one. See below.            |
 | `--usage-log PATH`  | Append one JSON line per iteration to `PATH`: turns, cost, and tokens by billing class. |
 | `--claude-bin PATH` | Path to the `claude` CLI. The default is `$RALPH_CLAUDE_BIN`, or `claude` on `PATH`.  |
+
+Pin `--model` and `--effort` for any run that you compare with another run. The CLI default model can change between
+releases, and the same effort level does not mean the same amount of thinking on two models.
 
 The usage log is the record to measure a change against. It splits the tokens into uncached input, cache writes,
 cache reads, and output, because each class has its own price.
