@@ -30,6 +30,14 @@ Example:
 python tools/ralph-loop/ralph_loop.py my-prompt.md FINISHED 20
 ```
 
+| Option              | Meaning                                                                               |
+|---------------------|---------------------------------------------------------------------------------------|
+| `--usage-log PATH`  | Append one JSON line per iteration to `PATH`: turns, cost, and tokens by billing class. |
+| `--claude-bin PATH` | Path to the `claude` CLI. The default is `$RALPH_CLAUDE_BIN`, or `claude` on `PATH`.  |
+
+The usage log is the record to measure a change against. It splits the tokens into uncached input, cache writes,
+cache reads, and output, because each class has its own price.
+
 The output streams live: the thinking, the tool calls, the tool results, and a summary of cost and turns for each
 iteration. The output has color when stdout is a TTY, and no color otherwise, or when `NO_COLOR` is set.
 

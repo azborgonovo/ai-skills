@@ -152,11 +152,10 @@ def format_event(event: dict) -> str:
     return ""
 
 
-def run_iteration(claude_bin: str, prompt_path: str, emit) -> tuple[int, str | None]:
+def run_iteration(claude_bin: str, prompt_path: str, emit) -> tuple[int, dict | None]:
     """Run one `claude` pass over the prompt file, streaming formatted output via emit.
 
-    Returns (exit_code, last_result_text). The text is None unless the
-    iteration ended with a successful result.
+    Returns (exit_code, the final `result` event, or None when none arrived).
     """
     with open(prompt_path, "rb") as prompt_stream:
         proc = subprocess.Popen(
@@ -175,7 +174,7 @@ def run_iteration(claude_bin: str, prompt_path: str, emit) -> tuple[int, str | N
             bufsize=1,
         )
 
-        last_result = None
+        result_event = None
         for line in proc.stdout:
             line = line.strip()
             if not line:
@@ -185,12 +184,35 @@ def run_iteration(claude_bin: str, prompt_path: str, emit) -> tuple[int, str | N
             except json.JSONDecodeError:
                 continue
             emit(format_event(event))
-            if event.get("type") == "result" and not event.get("is_error") and event.get("subtype") == "success":
-                last_result = event.get("result") or ""
+            if event.get("type") == "result":
+                result_event = event
 
         proc.wait()
 
-    return proc.returncode, last_result
+    return proc.returncode, result_event
+
+
+def succeeded(result_event: dict | None) -> bool:
+    return bool(result_event) and not result_event.get("is_error") and result_event.get("subtype") == "success"
+
+
+def log_usage(path: str, iteration: int, result_event: dict | None) -> None:
+    """Append one JSON line with the iteration's turns, cost, and tokens by billing class."""
+    event = result_event or {}
+    usage = event.get("usage") or {}
+    record = {
+        "iteration": iteration,
+        "subtype": event.get("subtype"),
+        "num_turns": event.get("num_turns"),
+        "duration_ms": event.get("duration_ms"),
+        "total_cost_usd": event.get("total_cost_usd"),
+        "input_tokens": usage.get("input_tokens"),
+        "cache_creation_input_tokens": usage.get("cache_creation_input_tokens"),
+        "cache_read_input_tokens": usage.get("cache_read_input_tokens"),
+        "output_tokens": usage.get("output_tokens"),
+    }
+    with open(path, "a", encoding="utf-8") as log:
+        log.write(json.dumps(record) + "\n")
 
 
 def has_sentinel_line(text: str, sentinel: str) -> bool:
@@ -215,6 +237,10 @@ def main() -> int:
         default=os.environ.get("RALPH_CLAUDE_BIN", "claude"),
         help="Path to the claude CLI (default: $RALPH_CLAUDE_BIN or 'claude' on PATH).",
     )
+    parser.add_argument(
+        "--usage-log",
+        help="Append one JSON line per iteration to this file: turns, cost, and tokens by billing class.",
+    )
     args = parser.parse_args()
 
     if not os.access(args.prompt_file, os.R_OK):
@@ -237,22 +263,25 @@ def main() -> int:
         emit(f"\n{MAGENTA}{BOLD}===== Iteration {iteration} ====={RESET}\n")
 
         try:
-            exit_code, last_result = run_iteration(args.claude_bin, args.prompt_file, emit)
+            exit_code, result_event = run_iteration(args.claude_bin, args.prompt_file, emit)
         except FileNotFoundError:
             print(f"claude binary not found: {args.claude_bin}", file=sys.stderr)
             return 1
 
         print()
 
+        if args.usage_log:
+            log_usage(args.usage_log, iteration, result_event)
+
         if exit_code != 0:
             print(f"claude exited non-zero ({exit_code}); stopping.", file=sys.stderr)
             return exit_code
 
-        if last_result is None:
+        if not succeeded(result_event):
             print("claude ended the iteration without a successful result; stopping.", file=sys.stderr)
             return EXIT_NO_RESULT
 
-        if has_sentinel_line(last_result, args.sentinel):
+        if has_sentinel_line(result_event.get("result"), args.sentinel):
             print(f'Got sentinel ("{args.sentinel}") — stopping loop.')
             return 0
 
