@@ -6,7 +6,7 @@
   "costUsd": 6.176875749999999,
   "partial": false,
   "suite": {
-    "root": "/Users/<user>/Code/github-azborgonovo/ai-skills",
+    "root": "<repo>",
     "ablation": "none",
     "judgeModel": "sonnet",
     "tagFilters": [
@@ -17,7 +17,7 @@
       {
         "name": "engineering-practices",
         "version": "1.0.2",
-        "path": "/Users/<user>/Code/github-azborgonovo/ai-skills/skills/engineering-practices"
+        "path": "<repo>/skills/engineering-practices"
       }
     ]
   },

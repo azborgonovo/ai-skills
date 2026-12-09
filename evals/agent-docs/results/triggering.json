@@ -6,7 +6,7 @@
   "costUsd": 15.158809000000002,
   "partial": false,
   "suite": {
-    "root": "/Users/<user>/Code/github-azborgonovo/ai-skills",
+    "root": "<repo>",
     "ablation": "none",
     "judgeModel": "sonnet",
     "tagFilters": [
@@ -17,7 +17,7 @@
       {
         "name": "agent-docs",
         "version": "1.1.2",
-        "path": "/Users/<user>/Code/github-azborgonovo/ai-skills/skills/agent-docs"
+        "path": "<repo>/skills/agent-docs"
       }
     ]
   },

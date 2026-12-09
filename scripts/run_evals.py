@@ -25,8 +25,10 @@ judge, retries and aggregation all belong to `claude plugin eval`.
 from __future__ import annotations
 
 import argparse
+import getpass
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -135,7 +137,22 @@ def run(plugin: str, tag: str, args: argparse.Namespace) -> int:
     code = subprocess.run(cmd, cwd=REPO, env=env).returncode
     if result.exists() and result.stat().st_mtime != before:
         record_agent_model(result, args.model)
+        scrub_local_identity(result)
     return code
+
+
+def scrub_local_identity(result: Path) -> None:
+    """Replaces the operator's paths and login name in a result document.
+
+    Run transcripts are stored verbatim, and this repository is public.
+    """
+    text = result.read_text()
+    # macOS paths are case-insensitive, so a run can record /Users/x/Code for /Users/x/code.
+    for path, placeholder in ((REPO, "<repo>"), (Path.home(), "~")):
+        text = re.sub(re.escape(str(path)), placeholder, text, flags=re.IGNORECASE)
+    # `ls -l` output in a transcript carries the login name with no path around it.
+    text = re.sub(rf"\b{re.escape(getpass.getuser())}\b", "<user>", text)
+    result.write_text(text)
 
 
 def record_agent_model(result: Path, model: str | None) -> None:

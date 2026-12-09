@@ -10,6 +10,19 @@ This overrides the usual reflex to branch before committing. This is a single-ma
 
 **What that asks of each commit**: `main` is the published state, so every commit on it must stand on its own. That means one logical change, tests or scripts exercised, any plugin version already bumped, and the README already updated to match. See [Claude plugins versioning](#claude-plugins-versioning) and [Keeping the README in sync](#keeping-the-readme-in-sync). Split unrelated work into separate commits rather than a branch.
 
+## No personal or company data
+
+This repository is public. Never commit data that belongs to a person, a team, or a company. The rule covers skills and their references, rules, eval cases, fixtures, eval results, scripts, documentation, and commit messages.
+
+- Do not commit real names, user names, email addresses, company names, tracker keys, tracker queries, repository paths, hostnames, account IDs, or tokens.
+- Do not commit an absolute path that contains a user name or an organization name, such as `/Users/<name>/`.
+- In tracked files, use placeholders, such as `fixtures.atlassian.net`, `acme-fixtures`, `PROJ-123`, `fixture-bot`, and `example.invalid`.
+- An example in a skill must not come from your own employer or project. Write a generic one.
+- `scripts/run_evals.py` replaces your home directory, the repository root, and your login name in each result document. Do not commit a result document that another tool wrote.
+- Before you commit, read the staged diff. If you find a real value, replace it with a placeholder.
+
+The one exception is a link to a public repository of the owner on `github.com/azborgonovo`.
+
 ## Conventional commits
 
 Write every commit as a [Conventional Commit](https://www.conventionalcommits.org), in the shape `type(scope): subject`. The `type` is `feat`, `fix`, `docs`, `refactor`, `chore`, or another standard type. The `scope` is the plugin name when the change belongs to one plugin. Mark a breaking change with a `!` after the type, as in `feat(bdd)!: ...`, or with a `BREAKING CHANGE:` line in the body.

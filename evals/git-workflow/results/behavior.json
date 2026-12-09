@@ -6,7 +6,7 @@
   "costUsd": 2.0051512000000002,
   "partial": false,
   "suite": {
-    "root": "/Users/<user>/orca/workspaces/ai-skills/remeasure-git-workflow",
+    "root": "~/orca/workspaces/ai-skills/remeasure-git-workflow",
     "ablation": "with-without",
     "judgeModel": "sonnet",
     "tagFilters": [
@@ -18,7 +18,7 @@
       {
         "name": "git-workflow",
         "version": "1.10.0",
-        "path": "/Users/<user>/orca/workspaces/ai-skills/remeasure-git-workflow/skills/git-workflow"
+        "path": "~/orca/workspaces/ai-skills/remeasure-git-workflow/skills/git-workflow"
       }
     ]
   },
